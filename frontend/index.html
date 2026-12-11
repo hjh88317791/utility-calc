@@ -34,6 +34,8 @@
             --danger-line: #efc8cd;
             --radius-card: 10px;
             --radius-control: 6px;
+            --form-gap: 18px;
+            --form-section-gap: 20px;
             --shadow-tab: 0 1px 2px rgba(31, 35, 40, 0.08);
             --shadow-result: 0 1px 3px rgba(31, 35, 40, 0.06);
             --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
@@ -167,13 +169,13 @@
             font-size: 14px;
             font-weight: 600;
             color: var(--muted);
-            margin-bottom: 8px;
+            margin-bottom: 12px;
         }
 
         .input-row {
             display: flex;
-            gap: 15px;
-            margin-bottom: 15px;
+            gap: var(--form-gap);
+            margin-bottom: var(--form-section-gap);
         }
 
         .input-row:last-child {
@@ -187,7 +189,7 @@
 
         label {
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
             font-weight: 500;
             color: var(--ink-secondary);
             font-size: 14px;
@@ -222,6 +224,29 @@
         input[type="number"] {
             -moz-appearance: textfield;
             appearance: textfield;
+        }
+
+        .input-with-unit {
+            position: relative;
+        }
+
+        .input-with-unit input {
+            padding-inline-end: 36px;
+        }
+
+        .input-with-unit.wide-unit input {
+            padding-inline-end: 52px;
+        }
+
+        .input-unit {
+            position: absolute;
+            inset-inline-end: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 13px;
+            white-space: nowrap;
+            pointer-events: none;
         }
 
         /* iOS Safari/微信：日期输入框有较大的固有最小宽度，需显式允许收缩 */
@@ -261,11 +286,15 @@
         }
 
         /* 费用项 */
+        #feeList {
+            display: grid;
+            gap: var(--form-section-gap);
+        }
+
         .fee-item {
             display: flex;
-            gap: 10px;
+            gap: var(--form-gap);
             align-items: center;
-            margin-bottom: 10px;
         }
 
         .fee-op {
@@ -289,11 +318,7 @@
             border-color: var(--line-strong);
         }
 
-        .fee-amount {
-            flex: 1;
-            min-width: 0;
-        }
-
+        .fee-item .input-with-unit,
         .fee-note {
             flex: 1;
             min-width: 0;
@@ -320,7 +345,7 @@
             width: 100%;
             min-height: 44px;
             padding: 10px;
-            margin-top: 5px;
+            margin-top: var(--form-section-gap);
             border: 1px dashed var(--line-strong);
             border-radius: var(--radius-control);
             background: var(--surface);
@@ -334,7 +359,7 @@
         }
 
         .total-bill-display {
-            margin-top: 12px;
+            margin-top: var(--form-gap);
             padding-top: 12px;
             border-top: 1px solid var(--line);
             font-weight: 600;
@@ -354,8 +379,8 @@
         /* 按钮 */
         .button-group {
             display: flex;
-            gap: 8px;
-            margin-top: 12px;
+            gap: var(--form-gap);
+            margin-top: var(--form-section-gap);
             flex-wrap: wrap;
         }
 
@@ -463,6 +488,71 @@
         }
 
         /* 房间卡片 */
+        #roomCard {
+            padding-block: 12px;
+        }
+
+        .room-toolbar, .room-active, .room-actions, .room-entry-fields {
+            display: flex;
+            align-items: center;
+        }
+
+        .room-toolbar {
+            flex-wrap: wrap;
+            gap: 8px 12px;
+        }
+
+        #roomHeading {
+            margin: 0;
+        }
+
+        .room-actions {
+            gap: 8px;
+            margin-inline-start: auto;
+        }
+
+        .room-actions button {
+            min-height: 36px;
+            padding-inline: 10px;
+        }
+
+        #nicknameToggle[aria-expanded="true"] {
+            background: var(--subtle);
+        }
+
+        #roomEntry, #nicknameSettings {
+            margin-top: 12px;
+        }
+
+        .room-entry-fields {
+            gap: var(--form-gap);
+        }
+
+        #roomCode {
+            min-width: 0;
+            flex: 1;
+        }
+
+        #joinRoom {
+            flex: none;
+            width: 84px;
+            min-height: 44px;
+            font-size: 15px;
+        }
+
+        #nicknameSettings {
+            border-top: 1px solid var(--line-subtle);
+            padding-top: 12px;
+        }
+
+        #roomCard[data-joined] #roomHeading,
+        #roomCard[data-joined] #roomEntry,
+        #roomCard:not([data-joined]) #roomActive,
+        #roomCard:not([data-joined]) .room-actions,
+        #syncStatus:empty {
+            display: none;
+        }
+
         .room-status {
             margin-top: 10px;
             font-size: 13px;
@@ -483,11 +573,10 @@
         }
 
         .room-active {
-            display: flex;
+            flex: 1 1 136px;
             flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
+            min-width: 0;
+            gap: 4px 8px;
         }
 
         .room-active-info {
@@ -507,20 +596,11 @@
             font-variant-numeric: tabular-nums;
         }
 
-        #leaveRoom {
-            padding: 6px 10px;
-            min-height: 36px;
-            flex: none;
-            border: none;
-            border-radius: var(--radius-control);
-            background: var(--subtle);
-            color: var(--ink);
-            font-size: 15px;
-            cursor: pointer;
-        }
-
-        #leaveRoom:hover {
-            background: var(--line);
+        #syncStatusActive {
+            min-width: 0;
+            min-height: 0;
+            margin: 0;
+            overflow-wrap: anywhere;
         }
 
         /* 通用按钮样式 */
@@ -572,6 +652,10 @@
         }
 
         /* 历史记录 */
+        #history-panel > .card {
+            background: var(--canvas);
+        }
+
         .history-toolbar {
             display: flex;
             justify-content: space-between;
@@ -606,69 +690,98 @@
             font-size: 14px;
         }
 
+        #historyList {
+            display: grid;
+            gap: 14px;
+        }
+
         .history-item {
-            padding: 12px 0;
-            border-top: 1px solid var(--line);
+            min-width: 0;
+            padding-top: 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+        }
+
+        .history-header, .history-details, .history-footer {
+            padding-inline: 14px;
         }
 
         .history-header {
             display: flex;
             justify-content: space-between;
-            align-items: baseline;
+            align-items: flex-start;
             gap: 8px;
         }
 
-        .stats-filter {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px 12px;
-            color: var(--muted);
-            font-size: 14px;
+        .stats-filters {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 16px;
         }
 
-        #statsRangeLabel {
-            padding-inline-end: 12px;
-            border-inline-end: 1px solid var(--line);
+        .stats-filter {
+            display: grid;
+            grid-template-columns: 2em minmax(0, 1fr);
+            align-items: center;
+            gap: 8px;
             font-size: 13px;
-            line-height: 1.3;
+        }
+
+        .stats-filter-label {
+            color: var(--muted);
             white-space: nowrap;
         }
 
-        .stats-range {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
+        .stats-options {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 2px;
+            padding: 3px;
+            border: 1px solid var(--line-subtle);
+            border-radius: var(--radius-card);
+            background: var(--subtle);
         }
 
-        .stats-range input {
+        .stats-options input {
             position: absolute;
             width: 1px;
             height: 1px;
             clip-path: inset(50%);
         }
 
-        .stats-range label {
-            display: grid;
-            place-items: center;
-            min-height: 30px;
+        .stats-options label {
+            min-width: 0;
+            min-height: 28px;
             margin: 0;
-            padding: 2px 10px;
+            padding: 4px 6px;
+            border: 1px solid transparent;
             border-radius: var(--radius-control);
             font-size: 14px;
             font-weight: 600;
-            color: var(--ink);
-            line-height: 1.25;
+            color: var(--muted);
+            line-height: 18px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             cursor: pointer;
         }
 
-        .stats-range input:checked + label {
-            background: var(--accent-soft);
-            color: var(--accent);
-            font-weight: 600;
+        .stats-options label:hover {
+            background: var(--canvas);
+            color: var(--ink);
         }
 
-        .stats-range input:focus-visible + label {
+        .stats-options input:checked + label {
+            background: var(--surface);
+            border-color: var(--line-subtle);
+            box-shadow: var(--shadow-tab);
+            color: var(--accent);
+        }
+
+        .stats-options input:focus-visible + label {
             outline: 2px solid var(--link);
             outline-offset: 1px;
         }
@@ -717,12 +830,21 @@
         }
 
         .history-type {
+            display: inline-block;
             font-size: 15px;
             font-weight: 600;
             padding: 2px 8px;
             border-radius: var(--radius-control);
             background: var(--subtle);
             color: var(--ink);
+        }
+
+        .history-total {
+            color: var(--accent);
+            font: 700 20px/1.25 var(--mono);
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+            overflow-wrap: anywhere;
         }
 
         .history-time {
@@ -733,22 +855,19 @@
         .history-period {
             font-size: 13px;
             color: var(--muted);
-            margin-bottom: 6px;
+            margin-top: 2px;
+            overflow-wrap: anywhere;
         }
 
         .history-body {
+            padding-top: 8px;
             font-size: 14px;
             color: var(--ink);
             line-height: 1.6;
-            padding-bottom: 10px;
-            border-bottom: 1px dashed #ecf0f1;
-            margin-bottom: 10px;
         }
 
-        /* 每个住户一个独立信息块，边界清晰 */
-        .history-body .hb-person {
-            padding: 7px 0;
-            border-bottom: 1px solid var(--line);
+        .history-body .hb-person + .hb-person {
+            margin-top: 12px;
         }
 
         .history-body .hb-person-head {
@@ -761,12 +880,32 @@
         .history-body .hb-name {
             color: var(--ink);
             font-weight: 600;
+            overflow-wrap: anywhere;
         }
 
         .history-body .hb-amount {
-            font-weight: 600;
+            flex: none;
+            max-width: 65%;
             color: var(--ink);
-            white-space: nowrap;
+            font: 700 16px/1.3 var(--mono);
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .history-body .hb-amount,
+        .history-body .hb-value,
+        .history-body .hb-fee-amount {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .history-body .hb-value {
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .history-body .hb-summary .hb-value {
+            font-size: 14px;
         }
 
         .history-body .hb-unfilled {
@@ -784,16 +923,11 @@
         .history-body .hb-summary {
             font-size: 12px;
             color: var(--muted);
-            border-top: 1px solid var(--line-subtle);
-            padding-top: 8px;
-            margin-top: 2px;
         }
 
-        /* 费用明细区 */
+        .history-body .hb-summary,
         .history-body .hb-fees {
-            border-top: 1px solid var(--line-subtle);
-            margin-top: 8px;
-            padding-top: 8px;
+            margin-top: 16px;
         }
 
         .history-body .hb-fees-title {
@@ -823,6 +957,7 @@
 
         .history-body .hb-fee-amount {
             color: var(--ink);
+            font-weight: 600;
             white-space: nowrap;
         }
 
@@ -835,10 +970,21 @@
             word-break: break-all;
         }
 
+        .history-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            padding-block: 10px;
+            border-radius: 0 0 7px 7px;
+            background: var(--canvas);
+        }
+
         .history-actions {
             display: flex;
             gap: 8px;
-            justify-content: flex-end;
+            margin-inline-start: auto;
         }
 
         .history-actions button {
@@ -890,6 +1036,10 @@
         }
 
         /* 管理面板 */
+        #adminLoginCard .input-group {
+            margin-bottom: var(--form-section-gap);
+        }
+
         .admin-room-item {
             display: flex;
             justify-content: space-between;
@@ -945,27 +1095,24 @@
 
         .meter-section + .meter-section {
             border-top: 1px solid var(--line);
-            margin-top: 16px;
-            padding-top: 16px;
+            margin-top: var(--form-section-gap);
+            padding-top: var(--form-section-gap);
         }
-        .meter-section h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; overflow-wrap: anywhere; }
-        .meter-section .input-row, #periodCard .input-row, .nickname-card .input-row {
+        .meter-section h3 { font-size: 14px; font-weight: 600; margin-bottom: 12px; overflow-wrap: anywhere; }
+        #electricity-panel .meter-section h3 { font-size: 16px; }
+        .meter-section .input-row, .billing-period .input-row, #nicknameSettings .input-row {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
             margin-bottom: 0;
         }
-        .nickname-card { padding-block: 12px; }
-        .nickname-card summary { color: var(--ink-secondary); font-size: 14px; cursor: pointer; }
-        .nickname-card summary::marker { color: var(--muted); }
-        .nickname-card summary:hover { color: var(--accent); }
-        .nickname-card[open] .input-row { margin-top: 10px; }
-        #roomActive .room-status {
-            flex: 1 1 120px;
-            min-width: 0;
-            min-height: 0;
-            margin-top: 0;
-            overflow-wrap: anywhere;
+        .billing-period {
+            margin-top: var(--form-section-gap);
+        }
+        .billing-period h3 {
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
         }
 
         input[type="number"], .result-value, .usage-display, .total-bill-display {
@@ -987,24 +1134,25 @@
             overflow-wrap: anywhere;
             min-width: 0;
         }
-        .history-total { font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-        .history-details { margin-block: 8px; }
+        .history-details { margin-block: 8px 12px; }
         .history-details summary { color: var(--link); font-size: 14px; cursor: pointer; }
-        .stats-totals dd, .history-total {
+        .stats-totals dd {
             font-family: var(--mono);
             font-variant-numeric: tabular-nums;
         }
 
         @media (max-width: 600px) {
+            :root { --form-gap: 14px; }
             body { padding: 16px 12px 28px; background-image: none; }
             .card, .result { padding: 16px; }
-            .input-row { flex-direction: column; gap: 8px; }
+            .input-row { flex-direction: column; }
             .fee-item { flex-wrap: wrap; }
             .fee-note { flex-basis: 100%; order: 4; }
+            .stats-filters { grid-template-columns: minmax(0, 1fr); }
         }
 
         @media (max-width: 350px) {
-            #periodCard .input-row { grid-template-columns: 1fr; }
+            .billing-period .input-row { grid-template-columns: 1fr; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1035,37 +1183,28 @@
 
         <!-- 共享房间 -->
         <div class="card" id="roomCard">
-            <!-- 未进入房间 -->
-            <div id="roomEntry">
-                <h2>共享房间</h2>
-                <div class="input-row">
-                    <div class="input-group" style="flex: 2;">
-                        <label for="roomCode">房间码（向管理员索取）</label>
-                        <input type="text" id="roomCode" placeholder="例如 WANGJI2026" maxlength="16">
-                    </div>
-                    <div class="input-group" style="flex: 1; display: flex; align-items: flex-end;">
-                        <button type="button" id="joinRoom" class="primary-btn">进入</button>
-                    </div>
-                </div>
-                <div class="room-status" id="syncStatus">未进入共享房间</div>
-            </div>
-
-            <!-- 已进入房间 -->
-            <div id="roomActive" style="display: none;">
-                <div class="room-active">
+            <div class="room-toolbar">
+                <h2 id="roomHeading">共享房间</h2>
+                <div class="room-active" id="roomActive">
                     <div class="room-active-info">
-                        当前房间 <span id="currentRoomDisplay"></span>
+                        房间 <span id="currentRoomDisplay"></span>
                     </div>
-                    <div class="room-status" id="syncStatusActive">等待同步...</div>
-                    <button type="button" id="leaveRoom">退出</button>
+                    <div class="room-status" id="syncStatusActive" role="status"></div>
+                </div>
+                <div class="room-actions">
+                    <button type="button" id="nicknameToggle" class="ghost-btn" aria-expanded="false" aria-controls="nicknameSettings">住户昵称</button>
+                    <button type="button" id="leaveRoom" class="ghost-btn">退出</button>
                 </div>
             </div>
-        </div>
+            <div id="roomEntry">
+                <div class="room-entry-fields">
+                    <input type="text" id="roomCode" aria-label="房间码" placeholder="输入房间码" maxlength="16">
+                    <button type="button" id="joinRoom" class="primary-btn">进入</button>
+                </div>
+                <div class="room-status" id="syncStatus" role="status"></div>
+            </div>
 
-        <!-- 住户设置 -->
-        <details class="card nickname-card">
-            <summary>住户昵称</summary>
-            <div>
+            <div id="nicknameSettings" hidden>
                 <div class="input-row">
                     <div class="input-group">
                         <label for="nicknameA">住户A昵称</label>
@@ -1077,39 +1216,6 @@
                     </div>
                 </div>
             </div>
-        </details>
-
-        <!-- 计费周期设置：电费 Tab 只显示电费周期，水费 Tab 只显示水费周期 -->
-        <div class="card" id="periodCard">
-            <h2>计费周期</h2>
-
-            <div class="settings-section" id="elecPeriodSection">
-                <div class="input-row">
-                    <div class="input-group">
-                        <label for="elecPeriodStart">开始日期</label>
-                        <input type="date" id="elecPeriodStart">
-                    </div>
-                    <div class="input-group">
-                        <label for="elecPeriodEnd">结束日期</label>
-                        <input type="date" id="elecPeriodEnd">
-                    </div>
-                </div>
-                <div class="error" id="errorElecPeriod">结束日期不能早于开始日期</div>
-            </div>
-
-            <div class="settings-section" id="waterPeriodSection" style="display: none;">
-                <div class="input-row">
-                    <div class="input-group">
-                        <label for="waterPeriodStart">开始日期</label>
-                        <input type="date" id="waterPeriodStart">
-                    </div>
-                    <div class="input-group">
-                        <label for="waterPeriodEnd">结束日期</label>
-                        <input type="date" id="waterPeriodEnd">
-                    </div>
-                </div>
-                <div class="error" id="errorWaterPeriod">结束日期不能早于开始日期</div>
-            </div>
         </div>
 
         <!-- ==================== 电费面板 ==================== -->
@@ -1120,13 +1226,19 @@
                     <h3><span class="name-a">住户A</span></h3>
                     <div class="input-row">
                         <div class="input-group">
-                            <label for="lastReadingA">上次抄表数 (kWh)</label>
-                            <input type="number" id="lastReadingA" min="0" step="0.01" placeholder="上次电表读数">
+                            <label for="lastReadingA">上次电表读数</label>
+                            <div class="input-with-unit wide-unit">
+                                <input type="number" id="lastReadingA" min="0" step="0.01" aria-describedby="lastReadingAUnit">
+                                <span class="input-unit" id="lastReadingAUnit">kWh</span>
+                            </div>
                             <div class="error" id="errorLastA">请输入有效的上次抄表数</div>
                         </div>
                         <div class="input-group">
-                            <label for="currentReadingA">本次抄表数 (kWh)</label>
-                            <input type="number" id="currentReadingA" min="0" step="0.01" placeholder="本次电表读数">
+                            <label for="currentReadingA">本次电表读数</label>
+                            <div class="input-with-unit wide-unit">
+                                <input type="number" id="currentReadingA" min="0" step="0.01" aria-describedby="currentReadingAUnit">
+                                <span class="input-unit" id="currentReadingAUnit">kWh</span>
+                            </div>
                             <div class="error" id="errorCurrentA">请输入有效的本次抄表数</div>
                         </div>
                     </div>
@@ -1137,22 +1249,43 @@
                     <h3><span class="name-b">住户B</span></h3>
                     <div class="input-row">
                         <div class="input-group">
-                            <label for="lastReadingB">上次抄表数 (kWh)</label>
-                            <input type="number" id="lastReadingB" min="0" step="0.01" placeholder="上次电表读数">
+                            <label for="lastReadingB">上次电表读数</label>
+                            <div class="input-with-unit wide-unit">
+                                <input type="number" id="lastReadingB" min="0" step="0.01" aria-describedby="lastReadingBUnit">
+                                <span class="input-unit" id="lastReadingBUnit">kWh</span>
+                            </div>
                             <div class="error" id="errorLastB">请输入有效的上次抄表数</div>
                         </div>
                         <div class="input-group">
-                            <label for="currentReadingB">本次抄表数 (kWh)</label>
-                            <input type="number" id="currentReadingB" min="0" step="0.01" placeholder="本次电表读数">
+                            <label for="currentReadingB">本次电表读数</label>
+                            <div class="input-with-unit wide-unit">
+                                <input type="number" id="currentReadingB" min="0" step="0.01" aria-describedby="currentReadingBUnit">
+                                <span class="input-unit" id="currentReadingBUnit">kWh</span>
+                            </div>
                             <div class="error" id="errorCurrentB">请输入有效的本次抄表数</div>
                         </div>
                     </div>
                     <div class="usage-display" id="usageB">用电量: 0.00 kWh</div>
                 </section>
+
+                <section class="billing-period" id="elecPeriodSection">
+                    <h3>计费周期</h3>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="elecPeriodStart">开始日期</label>
+                            <input type="date" id="elecPeriodStart">
+                        </div>
+                        <div class="input-group">
+                            <label for="elecPeriodEnd">结束日期</label>
+                            <input type="date" id="elecPeriodEnd">
+                        </div>
+                    </div>
+                    <div class="error" id="errorElecPeriod">结束日期不能早于开始日期</div>
+                </section>
             </div>
 
             <div class="card">
-                <h2>总电费信息（支持加减）</h2>
+                <h2>费用明细</h2>
                 <div id="feeList"></div>
                 <button type="button" id="addFee">＋ 添加费用项</button>
                 <div class="total-bill-display" id="totalBillDisplay">总电费: 0.00 元</div>
@@ -1207,13 +1340,19 @@
                     <h3><span class="name-a">住户A</span></h3>
                     <div class="input-row">
                         <div class="input-group">
-                            <label for="waterLastA">上次水表读数 (吨)</label>
-                            <input type="number" id="waterLastA" min="0" step="0.01" placeholder="上次水表读数">
+                            <label for="waterLastA">上次水表读数</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="waterLastA" min="0" step="0.01" aria-describedby="waterLastAUnit">
+                                <span class="input-unit" id="waterLastAUnit">吨</span>
+                            </div>
                             <div class="error" id="waterErrorLastA">请输入有效的上次读数</div>
                         </div>
                         <div class="input-group">
-                            <label for="waterCurrentA">本次水表读数 (吨)</label>
-                            <input type="number" id="waterCurrentA" min="0" step="0.01" placeholder="本次水表读数">
+                            <label for="waterCurrentA">本次水表读数</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="waterCurrentA" min="0" step="0.01" aria-describedby="waterCurrentAUnit">
+                                <span class="input-unit" id="waterCurrentAUnit">吨</span>
+                            </div>
                             <div class="error" id="waterErrorCurrentA">请输入有效的本次读数</div>
                         </div>
                     </div>
@@ -1224,26 +1363,49 @@
                     <h3><span class="name-b">住户B</span></h3>
                     <div class="input-row">
                         <div class="input-group">
-                            <label for="waterLastB">上次水表读数 (吨)</label>
-                            <input type="number" id="waterLastB" min="0" step="0.01" placeholder="上次水表读数">
+                            <label for="waterLastB">上次水表读数</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="waterLastB" min="0" step="0.01" aria-describedby="waterLastBUnit">
+                                <span class="input-unit" id="waterLastBUnit">吨</span>
+                            </div>
                             <div class="error" id="waterErrorLastB">请输入有效的上次读数</div>
                         </div>
                         <div class="input-group">
-                            <label for="waterCurrentB">本次水表读数 (吨)</label>
-                            <input type="number" id="waterCurrentB" min="0" step="0.01" placeholder="本次水表读数">
+                            <label for="waterCurrentB">本次水表读数</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="waterCurrentB" min="0" step="0.01" aria-describedby="waterCurrentBUnit">
+                                <span class="input-unit" id="waterCurrentBUnit">吨</span>
+                            </div>
                             <div class="error" id="waterErrorCurrentB">请输入有效的本次读数</div>
                         </div>
                     </div>
                     <div class="usage-display" id="waterUsageBDisplay">用水量: 0.00 吨</div>
                 </section>
+
+                <section class="billing-period" id="waterPeriodSection">
+                    <h3>计费周期</h3>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="waterPeriodStart">开始日期</label>
+                            <input type="date" id="waterPeriodStart">
+                        </div>
+                        <div class="input-group">
+                            <label for="waterPeriodEnd">结束日期</label>
+                            <input type="date" id="waterPeriodEnd">
+                        </div>
+                    </div>
+                    <div class="error" id="errorWaterPeriod">结束日期不能早于开始日期</div>
+                </section>
             </div>
 
             <div class="card">
-                <h2>水价设置</h2>
+                <h2 id="waterPriceHeading">水费单价</h2>
                 <div class="input-group">
-                    <label for="waterPrice">每吨单价 (元/吨)</label>
-                    <input type="number" id="waterPrice" min="0" step="0.01" placeholder="例如 3.50">
-                    <div class="error" id="waterErrorPrice">请输入有效的单价（大于 0）</div>
+                    <div class="input-with-unit wide-unit">
+                        <input type="number" id="waterPrice" min="0" step="0.01" placeholder="例如 3.50" aria-labelledby="waterPriceHeading" aria-describedby="waterPriceUnit">
+                        <span class="input-unit" id="waterPriceUnit">元/吨</span>
+                    </div>
+                    <div class="error" id="waterErrorPrice">单价必须大于 0</div>
                 </div>
             </div>
 
@@ -1302,15 +1464,28 @@
 
         <div id="stats-panel" class="panel">
             <div class="card">
-                <div class="stats-filter">
-                    <span id="statsRangeLabel">统计范围</span>
-                    <div id="statsRange" class="stats-range" role="radiogroup" aria-labelledby="statsRangeLabel">
-                        <input type="radio" name="statsRange" id="statsRangeAll" value="all" checked>
-                        <label for="statsRangeAll">全部</label>
-                        <input type="radio" name="statsRange" id="statsRangeCurrent" value="current">
-                        <label for="statsRangeCurrent">今年</label>
-                        <input type="radio" name="statsRange" id="statsRangePrevious" value="previous">
-                        <label for="statsRangePrevious">去年</label>
+                <div class="stats-filters">
+                    <div class="stats-filter">
+                        <span id="statsRangeLabel" class="stats-filter-label">时间</span>
+                        <div id="statsRange" class="stats-options" role="radiogroup" aria-labelledby="statsRangeLabel">
+                            <input type="radio" name="statsRange" id="statsRangeAll" value="all" checked>
+                            <label for="statsRangeAll">全部</label>
+                            <input type="radio" name="statsRange" id="statsRangeCurrent" value="current">
+                            <label for="statsRangeCurrent">今年</label>
+                            <input type="radio" name="statsRange" id="statsRangePrevious" value="previous">
+                            <label for="statsRangePrevious">去年</label>
+                        </div>
+                    </div>
+                    <div class="stats-filter">
+                        <span id="statsResidentLabel" class="stats-filter-label">住户</span>
+                        <div id="statsResident" class="stats-options" role="radiogroup" aria-labelledby="statsResidentLabel">
+                            <input type="radio" name="statsResident" id="statsResidentAll" value="all" checked>
+                            <label for="statsResidentAll">全部</label>
+                            <input type="radio" name="statsResident" id="statsResidentChoiceA" value="A">
+                            <label for="statsResidentChoiceA" id="statsResidentA">第一户</label>
+                            <input type="radio" name="statsResident" id="statsResidentChoiceB" value="B">
+                            <label for="statsResidentChoiceB" id="statsResidentB">第二户</label>
+                        </div>
                     </div>
                 </div>
                 <dl class="stats-totals" aria-live="polite">
@@ -1328,7 +1503,7 @@
                     </div>
                 </dl>
                 <p class="stats-note">按计费结束日期归年。未填写结束日期时，使用记录保存日期。</p>
-                <p id="statsEmpty" class="stats-note">所选范围暂无记录</p>
+                <p id="statsEmpty" class="stats-note">所选条件暂无记录</p>
             </div>
         </div>
 
@@ -1337,7 +1512,7 @@
             <!-- 登录 -->
             <div class="card" id="adminLoginCard">
                 <h2>管理员登录</h2>
-                <div class="input-group" style="margin-bottom: 15px;">
+                <div class="input-group">
                     <label for="adminPassword">管理员密码</label>
                     <input type="password" id="adminPassword" placeholder="输入管理员密码">
                 </div>
@@ -1356,10 +1531,10 @@
                     <div class="settings-section-title">创建房间</div>
                     <div class="input-row">
                         <div class="input-group" style="flex: 2;">
-                            <input type="text" id="newRoomCode" placeholder="房间码（4~16位字母数字）" maxlength="16">
+                            <input type="text" id="newRoomCode" aria-label="房间码" placeholder="4–16 位字母或数字" maxlength="16">
                         </div>
                         <div class="input-group" style="flex: 3;">
-                            <input type="text" id="newRoomNote" placeholder="备注（如：3栋301）" maxlength="40">
+                            <input type="text" id="newRoomNote" placeholder="备注" maxlength="40">
                         </div>
                     </div>
                     <button type="button" id="createRoomBtn" class="primary-btn">＋ 创建房间</button>
@@ -1409,25 +1584,6 @@
                 stats: document.getElementById('stats-panel'),
                 admin: document.getElementById('admin-panel')
             };
-            /* 计费周期卡片：电费 Tab 只显示电费周期，水费 Tab 只显示水费周期，
-               历史/管理 Tab 隐藏整个周期卡片 */
-            const periodCard = document.getElementById('periodCard');
-            const elecPeriodSection = document.getElementById('elecPeriodSection');
-            const waterPeriodSection = document.getElementById('waterPeriodSection');
-            function updatePeriodCard(tabName) {
-                if (tabName === 'electricity') {
-                    periodCard.style.display = '';
-                    elecPeriodSection.style.display = '';
-                    waterPeriodSection.style.display = 'none';
-                } else if (tabName === 'water') {
-                    periodCard.style.display = '';
-                    elecPeriodSection.style.display = 'none';
-                    waterPeriodSection.style.display = '';
-                } else {
-                    periodCard.style.display = 'none';
-                }
-            }
-            updatePeriodCard('electricity');
 
             panelButtons.forEach(function (button) {
                 button.addEventListener('click', function () {
@@ -1436,7 +1592,6 @@
                     button.classList.add('active');
                     Object.keys(panels).forEach(function (k) {panels[k].classList.remove('active');});
                     panels[panel].classList.add('active');
-                    updatePeriodCard(panel);
                     settingsButton.setAttribute('aria-expanded', String(panel === 'admin'));
                     if (panel === 'stats') renderStats();
 
@@ -1456,14 +1611,35 @@
             /* ============================================================
                基础设置 - 昵称
                ============================================================ */
+            const nicknameToggle = document.getElementById('nicknameToggle');
+            const nicknameSettings = document.getElementById('nicknameSettings');
             const nicknameAInput = document.getElementById('nicknameA');
             const nicknameBInput = document.getElementById('nicknameB');
+            const statsResidentA = document.getElementById('statsResidentA');
+            const statsResidentB = document.getElementById('statsResidentB');
+
+            function setNicknameSettingsOpen(open) {
+                nicknameSettings.hidden = !open;
+                nicknameToggle.setAttribute('aria-expanded', String(open));
+            }
+
+            nicknameToggle.addEventListener('click', function () {
+                setNicknameSettingsOpen(nicknameSettings.hidden);
+            });
 
             function updateNames() {
-                const nameA = nicknameAInput.value.trim() || '住户A';
-                const nameB = nicknameBInput.value.trim() || '住户B';
-                document.querySelectorAll('.name-a').forEach(function (el) {el.textContent = nameA;});
-                document.querySelectorAll('.name-b').forEach(function (el) {el.textContent = nameB;});
+                const nicknameA = nicknameAInput.value.trim();
+                const nicknameB = nicknameBInput.value.trim();
+                document.querySelectorAll('.name-a').forEach(function (el) {el.textContent = nicknameA || '住户A';});
+                document.querySelectorAll('.name-b').forEach(function (el) {el.textContent = nicknameB || '住户B';});
+
+                const statsNameA = nicknameA || '第一户';
+                const statsNameB = nicknameB || '第二户';
+                const sameName = statsNameA === statsNameB;
+                statsResidentA.textContent = sameName && nicknameA ? '第一户 · ' + statsNameA : statsNameA;
+                statsResidentB.textContent = sameName && nicknameB ? '第二户 · ' + statsNameB : statsNameB;
+                statsResidentA.title = statsResidentA.textContent;
+                statsResidentB.title = statsResidentB.textContent;
             }
             nicknameAInput.addEventListener('input', updateNames);
             nicknameBInput.addEventListener('input', updateNames);
@@ -1489,7 +1665,7 @@
             // 用户在任何数据输入框中编辑时标记"本地有未保存修改"
             // （程序赋值不会触发 input 事件，因此同步远端数据不会误标）
             document.querySelector('.container').addEventListener('input', function (e) {
-                if (e.target.closest('#admin-panel')) return;
+                if (e.target.closest('#admin-panel, #stats-panel')) return;
                 if (e.target.id === 'roomCode') return;
                 isDirty = true;
             });
@@ -1609,8 +1785,11 @@
                     '<option value="+"' + (op === '+' ? ' selected' : '') + '>＋</option>' +
                     '<option value="-"' + (op === '-' ? ' selected' : '') + '>－</option>' +
                     '</select>' +
-                    '<input type="number" class="fee-amount" min="0" step="0.01" placeholder="金额 (元)">' +
-                    '<input type="text" class="fee-note" maxlength="30" placeholder="备注（如：8月账单）">' +
+                    '<div class="input-with-unit">' +
+                    '<input type="number" class="fee-amount" min="0" step="0.01" placeholder="金额" aria-label="金额，单位为元">' +
+                    '<span class="input-unit" aria-hidden="true">元</span>' +
+                    '</div>' +
+                    '<input type="text" class="fee-note" maxlength="30" placeholder="备注">' +
                     '<button type="button" class="remove-fee" title="删除">×</button>';
                 const amountInput = div.querySelector('.fee-amount');
                 amountInput.value = amount != null ? amount : '';
@@ -2121,6 +2300,10 @@
                 return escapeHtml(l) + ' → ' + escapeHtml(c);
             }
 
+            function hbValue(value, decimals = 2) {
+                return '<strong class="hb-value">' + num(value).toFixed(decimals) + '</strong>';
+            }
+
             /* 单个住户信息块：标题行（昵称 + 金额）+ 若干明细行 */
             function hbPerson(nameHtml, amountHtml, detailLines) {
                 return '<div class="hb-person">' +
@@ -2150,6 +2333,7 @@
             }
 
             const statsRange = document.getElementById('statsRange');
+            const statsResident = document.getElementById('statsResident');
             const statsTotal = document.getElementById('statsTotal');
             const statsElectricity = document.getElementById('statsElectricity');
             const statsWater = document.getElementById('statsWater');
@@ -2159,20 +2343,27 @@
                 maximumFractionDigits: 2
             });
             statsRange.addEventListener('change', renderStats);
+            statsResident.addEventListener('change', renderStats);
 
-            function historyAmountInCents(item) {
-                const result = item.result || item.input || {};
+            function residentAmountInCents(result, resident) {
+                const bill = result['bill' + resident];
+                const amount = Number(bill);
+                if (result['filled' + resident] === false || bill == null || bill === '' || !Number.isFinite(amount)) return null;
+                return Math.round(amount * 100);
+            }
+
+            function historyAmountInCents(item, result, resident = 'all') {
+                if (resident !== 'all') return residentAmountInCents(result, resident);
                 const total = result.totalBill;
                 if (item.type === 'electricity' && total != null && total !== '' && Number.isFinite(Number(total))) {
                     return Math.round(Number(total) * 100);
                 }
-                const billA = result.filledA === false ? 0 : Math.round(num(result.billA) * 100);
-                const billB = result.filledB === false ? 0 : Math.round(num(result.billB) * 100);
-                return billA + billB;
+                return (residentAmountInCents(result, 'A') ?? 0) + (residentAmountInCents(result, 'B') ?? 0);
             }
 
             function renderStats() {
                 const range = statsRange.querySelector('input:checked').value;
+                const resident = statsResident.querySelector('input:checked').value;
                 const year = new Date().getFullYear() - (range === 'previous' ? 1 : 0);
                 let electricity = 0;
                 let water = 0;
@@ -2188,10 +2379,13 @@
                         if (recordYear !== year) return;
                     }
 
+                    const result = { ...item.input, ...item.result };
+                    const amount = historyAmountInCents(item, result, resident);
+                    if (amount === null) return;
                     if (item.type === 'water') {
-                        water += historyAmountInCents(item);
+                        water += amount;
                     } else {
-                        electricity += historyAmountInCents(item);
+                        electricity += amount;
                     }
                     hasRecords = true;
                 });
@@ -2213,7 +2407,7 @@
                     return details.closest('.history-item').dataset.id;
                 }));
                 list.innerHTML = localHistory.map(function (item) {
-                    const r = item.result || item.input || {};
+                    const r = { ...item.input, ...item.result };
                     const isWater = item.type === 'water';
                     const nameAHtml = escapeHtml(r.nameA || '住户A');
                     const nameBHtml = escapeHtml(r.nameB || '住户B');
@@ -2226,43 +2420,48 @@
                             hbPerson(nameAHtml,
                                 filledA ? '<span class="hb-amount">¥' + num(r.billA).toFixed(2) + '</span>' : '',
                                 filledA
-                                    ? ['用水量 ' + num(r.usageA).toFixed(2) + ' 吨',
+                                    ? ['用水量 ' + hbValue(r.usageA) + ' 吨',
                                        wi ? '📟 抄表 ' + meterPair(wi.lastA, wi.currentA) : null]
                                     : ['<span class="hb-unfilled">未填写</span>']) +
                             hbPerson(nameBHtml,
                                 filledB ? '<span class="hb-amount">¥' + num(r.billB).toFixed(2) + '</span>' : '',
                                 filledB
-                                    ? ['用水量 ' + num(r.usageB).toFixed(2) + ' 吨',
+                                    ? ['用水量 ' + hbValue(r.usageB) + ' 吨',
                                        wi ? '📟 抄表 ' + meterPair(wi.lastB, wi.currentB) : null]
                                     : ['<span class="hb-unfilled">未填写</span>']) +
-                            '<div class="hb-summary">单价 ' + num(r.price).toFixed(2) + ' 元/吨</div>';
+                            '<div class="hb-summary">单价 ' + hbValue(r.price) + ' 元/吨</div>';
                     } else {
                         const ei = (item.input && item.input.electricity) || null;
                         bodyRows =
                             hbPerson(nameAHtml,
                                 '<span class="hb-amount">¥' + num(r.billA).toFixed(2) + '</span>',
-                                ['用电量 ' + num(r.usageA).toFixed(2) + ' kWh · 占比 ' + (num(r.ratioA) * 100).toFixed(1) + '%',
+                                ['用电量 ' + hbValue(r.usageA) + ' kWh · 占比 ' + hbValue(num(r.ratioA) * 100, 1) + '%',
                                  ei ? '📟 抄表 ' + meterPair(ei.lastA, ei.currentA) : null]) +
                             hbPerson(nameBHtml,
                                 '<span class="hb-amount">¥' + num(r.billB).toFixed(2) + '</span>',
-                                ['用电量 ' + num(r.usageB).toFixed(2) + ' kWh · 占比 ' + (num(r.ratioB) * 100).toFixed(1) + '%',
+                                ['用电量 ' + hbValue(r.usageB) + ' kWh · 占比 ' + hbValue(num(r.ratioB) * 100, 1) + '%',
                                  ei ? '📟 抄表 ' + meterPair(ei.lastB, ei.currentB) : null]) +
-                            '<div class="hb-summary">总用电量 ' + num(r.totalUsage).toFixed(2) + ' kWh</div>' +
+                            '<div class="hb-summary">总用电量 ' + hbValue(r.totalUsage) + ' kWh</div>' +
                             hbFees(ei && ei.fees);
                     }
                     return '<div class="history-item" data-id="' + escapeHtml(item.id) + '">' +
                         '<div class="history-header">' +
+                        '<div>' +
                         '<span class="history-type">' + (isWater ? '水费' : '电费') + '</span>' +
-                        '<span class="history-total">¥' + statsAmountFormat.format(historyAmountInCents(item) / 100) + '</span>' +
-                        '</div>' +
                         '<div class="history-period">' + escapeHtml(item.period || '') + '</div>' +
+                        '</div>' +
+                        '<span class="history-total">¥' + statsAmountFormat.format(historyAmountInCents(item, r) / 100) + '</span>' +
+                        '</div>' +
                         '<details class="history-details"' + (openRecords.has(String(item.id)) ? ' open' : '') + '>' +
                         '<summary>账单明细</summary>' +
-                        '<div class="history-body">' + bodyRows +
-                        '<div class="history-time">保存于 ' + formatTime(num(item.timestamp)) + '</div></div></details>' +
+                        '<div class="history-body">' + bodyRows + '</div>' +
+                        '</details>' +
+                        '<div class="history-footer">' +
+                        '<div class="history-time">保存于 ' + formatTime(num(item.timestamp)) + '</div>' +
                         '<div class="history-actions">' +
                         '<button type="button" data-action="load">回填</button>' +
                         '<button type="button" data-action="delete">删除</button>' +
+                        '</div>' +
                         '</div>' +
                         '</div>';
                 }).join('');
@@ -2547,8 +2746,7 @@
             /* ============================================================
                房间进入/退出
                ============================================================ */
-            const roomEntry = document.getElementById('roomEntry');
-            const roomActive = document.getElementById('roomActive');
+            const roomCard = document.getElementById('roomCard');
             const roomCodeInput = document.getElementById('roomCode');
             const joinRoomBtn = document.getElementById('joinRoom');
             const leaveRoomBtn = document.getElementById('leaveRoom');
@@ -2712,13 +2910,12 @@
                     applyRoomData(data);
                     try {
                         await flushPendingRoom(code, data);
-                        setSyncStatus('✅ 已进入房间', 'ok');
+                        setSyncStatus('已同步', 'ok');
                     } catch (e) {
                         setSyncStatus('⚠️ 已进入房间，本地记录待重传', 'warn');
                     }
 
-                    roomEntry.style.display = 'none';
-                    roomActive.style.display = 'block';
+                    roomCard.setAttribute('data-joined', '');
                     clearInterval(pollTimer);
                     // 标签页不可见时暂停轮询，节省 KV 读取配额
                     pollTimer = setInterval(function () {
@@ -2740,10 +2937,10 @@
                 localStorage.removeItem('utility_calc_room');
                 clearInterval(pollTimer);
                 pollTimer = null;
-                roomEntry.style.display = 'block';
-                roomActive.style.display = 'none';
+                roomCard.removeAttribute('data-joined');
+                setNicknameSettingsOpen(false);
                 roomCodeInput.value = '';
-                setSyncStatus('未进入共享房间');
+                setSyncStatus('');
             }
 
             joinRoomBtn.addEventListener('click', function () {
