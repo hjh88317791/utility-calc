@@ -6,80 +6,137 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>水电费分摊计算器</title>
     <style>
+        :root {
+            color-scheme: light;
+            --canvas: #f6f8fa;
+            --surface: #fff;
+            --subtle: #eff2f5;
+            --line: #d2d9d4;
+            --line-strong: #a8b5ac;
+            --line-subtle: #e7ebe9;
+            --grid: #eef1f3;
+            --ink: #1f2328;
+            --ink-secondary: #414b45;
+            --muted: #58635b;
+            --accent: #0d6731;
+            --accent-hover: #095528;
+            --accent-soft: #ebf9f4;
+            --accent-line: #cce7d6;
+            --link: #0055d5;
+            --ok: #187044;
+            --ok-soft: #ebf9f4;
+            --ok-line: #cce7d6;
+            --warn: #79531b;
+            --warn-soft: #fff7e3;
+            --warn-line: #ebd8a8;
+            --danger: #af2d3c;
+            --danger-soft: #fff0f1;
+            --danger-line: #efc8cd;
+            --radius-card: 10px;
+            --radius-control: 6px;
+            --shadow-tab: 0 1px 2px rgba(31, 35, 40, 0.08);
+            --shadow-result: 0 1px 3px rgba(31, 35, 40, 0.06);
+            --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         body {
-            background-color: #f5f7fa;
-            color: #333;
-            line-height: 1.6;
-            padding: 20px;
+            background-color: var(--canvas);
+            background-image:
+                linear-gradient(var(--grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+            background-size: 32px 32px;
+            color: var(--ink);
+            font: 16px/1.5 "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei",
+                "Noto Sans CJK SC", "Noto Sans SC", system-ui, sans-serif;
+            padding: 36px 24px;
         }
 
         .container {
-            max-width: 650px;
-            margin: 30px auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            max-width: 640px;
+            margin: 0 auto;
         }
 
-        h1 {
-            text-align: center;
-            color: #2c3e50;
-            margin-bottom: 25px;
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .page-header h1 {
+            flex: 1;
+            font-size: clamp(21px, 4vw, 25px);
             font-weight: 600;
-            font-size: 24px;
+            line-height: 1.3;
+        }
+
+        .settings-button {
+            flex: 0 0 44px;
+            height: 44px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-control);
+            background: var(--surface);
+            color: var(--muted);
+            font-size: 21px;
+            cursor: pointer;
+        }
+
+        .settings-button:hover {
+            background: var(--subtle);
+            border-color: var(--line-strong);
+        }
+
+        .settings-button svg {
+            display: block;
+            margin: auto;
         }
 
         /* Tabs */
         .tabs {
             display: flex;
-            gap: 6px;
-            margin-bottom: 22px;
-            background: #f0f2f5;
-            padding: 6px;
-            border-radius: 10px;
+            gap: 4px;
+            margin-bottom: 18px;
+            background: var(--subtle);
+            padding: 3px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-card);
         }
 
         .tab {
             flex: 1;
-            padding: 12px 6px;
-            border: none;
+            min-width: 0;
+            min-height: 44px;
+            padding: 8px 4px;
+            border: 1px solid transparent;
             background: transparent;
-            border-radius: 8px;
-            font-size: 15px;
+            border-radius: var(--radius-control);
+            font-size: 16px;
             font-weight: 600;
-            color: #7f8c8d;
+            color: var(--muted);
             cursor: pointer;
-            transition: all 0.2s;
         }
 
         .tab:hover:not(.active) {
-            color: #2c3e50;
+            background: var(--canvas);
+            color: var(--ink);
         }
 
         .tab.active {
-            background: #fff;
-            color: #3498db;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            background: var(--surface);
+            border-color: var(--line-subtle);
+            box-shadow: var(--shadow-tab);
+            color: var(--accent);
         }
 
-        .tab[data-tab="water"].active {
-            color: #16a085;
-        }
-
-        .tab[data-tab="history"].active {
-            color: #8e44ad;
-        }
-
-        .tab[data-tab="admin"].active {
-            color: #e67e22;
+        .settings-button.active {
+            background: var(--accent-soft);
+            color: var(--accent);
         }
 
         .panel {
@@ -92,50 +149,25 @@
 
         /* 卡片 */
         .card {
-            background-color: #f8f9fa;
-            border-radius: 8px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-card);
             padding: 20px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .card h2 {
-            color: #3498db;
-            margin-bottom: 15px;
-            font-size: 18px;
-            border-bottom: 1px solid #e0e0e0;
-            padding-bottom: 8px;
-        }
-
-        #water-panel .card h2 {
-            color: #16a085;
-        }
-
-        #admin-panel .card h2 {
-            color: #e67e22;
-        }
-
-        .settings-card {
-            background: linear-gradient(135deg, #eef4fb 0%, #eafaf6 100%);
-            border: 1px solid #e1e8ef;
-        }
-
-        .settings-card h2 {
-            color: #546e7a;
+            color: var(--ink);
+            margin-bottom: 14px;
+            font-size: 16px;
+            font-weight: 600;
         }
 
         .settings-section-title {
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 600;
-            color: #90a4ae;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 10px;
-        }
-
-        .settings-section+.settings-section {
-            margin-top: 18px;
-            padding-top: 18px;
-            border-top: 1px dashed #d5dee6;
+            color: var(--muted);
+            margin-bottom: 8px;
         }
 
         .input-row {
@@ -155,9 +187,9 @@
 
         label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 5px;
             font-weight: 500;
-            color: #2c3e50;
+            color: var(--ink-secondary);
             font-size: 14px;
         }
 
@@ -166,12 +198,19 @@
         input[type="date"],
         input[type="password"] {
             width: 100%;
-            padding: 12px 15px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
+            min-height: 44px;
+            padding: 9px 11px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-control);
             font-size: 16px;
-            transition: border 0.3s;
-            background: #fff;
+            color: var(--ink);
+            background: var(--canvas);
+        }
+
+        input::placeholder {
+            font-size: 13px;
+            color: var(--muted);
+            opacity: 1;
         }
 
         /* 数字输入框：去掉上下增减箭头（Chrome/Safari/Edge/Firefox） */
@@ -189,35 +228,36 @@
         input[type="date"] {
             min-width: 0;
             max-width: 100%;
+            font-variant-numeric: tabular-nums;
             -webkit-appearance: none;
             appearance: none;
         }
 
-        input:focus {
-            border-color: #3498db;
-            outline: none;
-            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        input[type="date"]::-webkit-datetime-edit-text {
+            color: var(--muted);
         }
 
-        #water-panel input[type="number"]:focus {
-            border-color: #16a085;
-            box-shadow: 0 0 0 2px rgba(22, 160, 133, 0.2);
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            padding: 4px;
+            background-size: 14px 14px;
+            opacity: 0.62;
+            cursor: pointer;
+        }
+
+        input[type="date"]:focus-within::-webkit-calendar-picker-indicator {
+            opacity: 1;
+        }
+
+        input:not([type="radio"]):focus {
+            border-color: var(--link);
+            background-color: var(--surface);
         }
 
         .usage-display {
-            background-color: #e8f4fc;
-            padding: 10px 15px;
-            border-radius: 6px;
-            font-weight: 500;
-            color: #2980b9;
-            text-align: center;
-            margin-top: 10px;
-            font-size: 15px;
-        }
-
-        #water-panel .usage-display {
-            background-color: #e0f2ef;
-            color: #16a085;
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
         }
 
         /* 费用项 */
@@ -231,23 +271,22 @@
         .fee-op {
             width: 64px;
             flex-shrink: 0;
-            padding: 12px 6px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 18px;
+            min-height: 44px;
+            padding: 0 22px 0 8px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-control);
+            font-size: 16px;
             font-weight: 600;
             text-align: center;
-            background: #fff;
-            color: #2c3e50;
-            cursor: pointer;
-            appearance: none;
             -webkit-appearance: none;
-            padding-right: 20px;
+            appearance: none;
+            background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 4.5 3.5 3 3.5-3' fill='none' stroke='%2358635b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 8px center;
+            color: var(--ink);
+            cursor: pointer;
         }
 
-        .fee-op:focus {
-            border-color: #3498db;
-            outline: none;
+        .fee-op:hover {
+            border-color: var(--line-strong);
         }
 
         .fee-amount {
@@ -266,147 +305,102 @@
             flex-shrink: 0;
             padding: 0;
             border: none;
-            border-radius: 6px;
-            background: #fdecea;
-            color: #e74c3c;
+            border-radius: var(--radius-control);
+            background: var(--danger-soft);
+            color: var(--danger);
             font-size: 20px;
             cursor: pointer;
         }
 
         .remove-fee:hover {
-            background: #f8d7da;
+            background: var(--danger-line);
         }
 
         #addFee {
             width: 100%;
+            min-height: 44px;
             padding: 10px;
             margin-top: 5px;
-            border: 1px dashed #bdc3c7;
-            border-radius: 6px;
-            background: #fff;
-            color: #2c3e50;
-            font-size: 14px;
+            border: 1px dashed var(--line-strong);
+            border-radius: var(--radius-control);
+            background: var(--surface);
+            color: var(--ink);
+            font-size: 15px;
             cursor: pointer;
         }
 
         #addFee:hover {
-            background: #ecf0f1;
+            background: var(--subtle);
         }
 
         .total-bill-display {
-            margin-top: 15px;
-            padding: 12px 15px;
-            background: #e8f4fc;
-            border-radius: 6px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--line);
             font-weight: 600;
-            color: #2980b9;
-            text-align: center;
+            color: var(--ink);
             font-size: 17px;
+            font-family: var(--mono);
         }
 
         .total-bill-display.negative {
-            background: #fdecea;
-            color: #e74c3c;
+            padding: 10px 12px;
+            border: 1px solid var(--danger-line);
+            border-radius: var(--radius-control);
+            background: var(--danger-soft);
+            color: var(--danger);
         }
 
         /* 按钮 */
         .button-group {
             display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 25px;
+            gap: 8px;
+            margin-top: 12px;
             flex-wrap: wrap;
         }
 
         .button-group button {
-            padding: 12px 25px;
+            min-height: 46px;
+            padding: 10px 16px;
             border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            font-weight: 500;
+            border-radius: var(--radius-control);
+            font-size: 17px;
+            font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        #calculate {
-            background-color: #3498db;
-            color: white;
-        }
-
-        #calculate:hover {
-            background-color: #2980b9;
-        }
-
-        #reset {
-            background-color: #e74c3c;
-            color: white;
-        }
-
-        #reset:hover {
-            background-color: #c0392b;
-        }
-
-        #waterCalculate {
-            background-color: #16a085;
-            color: white;
-        }
-
-        #waterCalculate:hover {
-            background-color: #12876f;
-        }
-
-        #waterReset {
-            background-color: #e74c3c;
-            color: white;
-        }
-
-        #waterReset:hover {
-            background-color: #c0392b;
-        }
-
-        .save-btn {
-            background-color: #27ae60;
-            color: white;
-        }
-
-        .save-btn:hover {
-            background-color: #229954;
         }
 
         .save-btn:disabled {
-            background-color: #95a5a6;
+            background: var(--subtle);
+            color: var(--muted);
             cursor: not-allowed;
         }
 
         /* 结果 */
         .result {
-            margin-top: 30px;
-            padding: 20px;
-            background-color: #f8f9fa;
-            border-radius: 8px;
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-result);
+            scroll-margin-top: 12px;
             display: none;
         }
 
         .result h2 {
-            color: #2c3e50;
-            margin-bottom: 15px;
-            font-size: 20px;
+            color: var(--ink);
+            margin-bottom: 8px;
+            font-size: 21px;
         }
 
         .period-display {
             display: inline-block;
-            background: #e8f4fc;
-            color: #2980b9;
-            padding: 6px 14px;
-            border-radius: 20px;
+            color: var(--muted);
             font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 15px;
-        }
-
-        #water-result .period-display {
-            background: #e0f2ef;
-            color: #16a085;
+            margin-bottom: 12px;
+            padding: 4px 8px;
+            border-radius: var(--radius-control);
+            background: var(--subtle);
         }
 
         .result-item {
@@ -414,7 +408,7 @@
             justify-content: space-between;
             margin-bottom: 10px;
             padding-bottom: 10px;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid var(--line-subtle);
         }
 
         .result-item:last-child {
@@ -425,22 +419,20 @@
 
         .result-label {
             font-weight: 500;
-            color: #2c3e50;
+            color: var(--ink);
         }
 
         .result-value {
             font-weight: 600;
-            color: #27ae60;
-        }
-
-        #water-result .result-value {
-            color: #16a085;
+            color: var(--ink);
+            text-align: right;
+            font-variant-numeric: tabular-nums;
         }
 
         .water-group {
             margin-bottom: 15px;
             padding-bottom: 15px;
-            border-bottom: 1px dashed #e0e0e0;
+            border-bottom: 1px solid var(--line-subtle);
         }
 
         .water-group:last-child {
@@ -451,8 +443,8 @@
 
         .water-group-title {
             font-weight: 600;
-            color: #16a085;
-            margin-bottom: 8px;
+            color: var(--ink);
+            margin-bottom: 6px;
             font-size: 15px;
         }
 
@@ -464,7 +456,7 @@
 
         /* 错误提示 */
         .error {
-            color: #e74c3c;
+            color: var(--danger);
             font-size: 14px;
             margin-top: 8px;
             display: none;
@@ -474,101 +466,109 @@
         .room-status {
             margin-top: 10px;
             font-size: 13px;
-            color: #7f8c8d;
+            color: var(--muted);
             min-height: 20px;
         }
 
         .room-status.ok {
-            color: #27ae60;
+            color: var(--ok);
         }
 
         .room-status.err {
-            color: #e74c3c;
+            color: var(--danger);
         }
 
         .room-status.warn {
-            color: #e67e22;
+            color: var(--warn);
         }
 
         .room-active {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            padding: 14px 18px;
-            background: #d4f5e4;
-            border-radius: 8px;
-            border-left: 4px solid #27ae60;
+            gap: 10px;
         }
 
         .room-active-info {
             font-weight: 600;
-            color: #1e7a4c;
+            color: var(--ink);
+            min-width: 0;
+            overflow-wrap: anywhere;
         }
 
         .room-active-info span {
-            font-family: 'Courier New', monospace;
-            font-size: 16px;
+            display: inline-block;
+            max-width: 100%;
+            padding: 2px 8px;
+            border-radius: var(--radius-control);
+            background: var(--subtle);
+            font: 600 14px/1.4 var(--mono);
+            font-variant-numeric: tabular-nums;
         }
 
         #leaveRoom {
-            padding: 8px 16px;
-            border: 1px solid #e74c3c;
-            border-radius: 6px;
-            background: #fff;
-            color: #e74c3c;
-            font-size: 14px;
+            padding: 6px 10px;
+            min-height: 36px;
+            flex: none;
+            border: none;
+            border-radius: var(--radius-control);
+            background: var(--subtle);
+            color: var(--ink);
+            font-size: 15px;
             cursor: pointer;
         }
 
         #leaveRoom:hover {
-            background: #e74c3c;
-            color: #fff;
+            background: var(--line);
         }
 
         /* 通用按钮样式 */
         .primary-btn {
             width: 100%;
-            padding: 12px;
+            min-height: 44px;
+            padding: 10px 12px;
             border: none;
-            border-radius: 6px;
-            background: #3498db;
+            border-radius: var(--radius-control);
+            background: var(--accent);
             color: #fff;
+            font-size: 16px;
             font-weight: 600;
             cursor: pointer;
         }
 
         .primary-btn:hover {
-            background: #2980b9;
+            background: var(--accent-hover);
         }
 
         .danger-btn {
             padding: 6px 12px;
-            border: 1px solid #e74c3c;
-            border-radius: 4px;
-            background: #fff;
-            color: #e74c3c;
-            font-size: 12px;
+            border: 1px solid var(--danger-line);
+            border-radius: var(--radius-control);
+            background: var(--surface);
+            color: var(--danger);
+            font-size: 14px;
             cursor: pointer;
         }
 
         .danger-btn:hover {
-            background: #e74c3c;
+            background: var(--danger);
             color: #fff;
         }
 
         .ghost-btn {
             padding: 6px 12px;
-            border: 1px solid #3498db;
-            border-radius: 4px;
-            background: #fff;
-            color: #3498db;
-            font-size: 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-control);
+            background: var(--surface);
+            color: var(--ink-secondary);
+            font-size: 14px;
             cursor: pointer;
         }
 
         .ghost-btn:hover {
-            background: #3498db;
-            color: #fff;
+            background: var(--subtle);
+            border-color: var(--line-strong);
         }
 
         /* 历史记录 */
@@ -578,75 +578,167 @@
             align-items: center;
             margin-bottom: 15px;
             padding-bottom: 8px;
-            border-bottom: 1px solid #e0e0e0;
+            border-bottom: 1px solid var(--line-subtle);
+        }
+
+        .history-toolbar h2 {
+            margin: 0;
         }
 
         .clear-btn {
             padding: 6px 14px;
-            border: 1px solid #f5c6cb;
-            border-radius: 6px;
-            background: #fff;
-            color: #e74c3c;
-            font-size: 13px;
+            border: 1px solid var(--danger-line);
+            border-radius: var(--radius-control);
+            background: var(--surface);
+            color: var(--danger);
+            font-size: 14px;
             cursor: pointer;
         }
 
         .clear-btn:hover {
-            background: #fdecea;
+            background: var(--danger-soft);
         }
 
         .empty-tip {
             text-align: center;
-            color: #95a5a6;
+            color: var(--muted);
             padding: 30px 0;
             font-size: 14px;
         }
 
         .history-item {
-            position: relative;
-            padding: 14px 16px;
-            margin-bottom: 12px;
-            background: #fff;
-            border-radius: 8px;
-            border-left: 4px solid #3498db;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-        }
-
-        .history-item.type-water {
-            border-left-color: #16a085;
+            padding: 12px 0;
+            border-top: 1px solid var(--line);
         }
 
         .history-header {
             display: flex;
             justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .stats-filter {
+            display: flex;
             align-items: center;
-            margin-bottom: 6px;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        #statsRangeLabel {
+            padding-inline-end: 12px;
+            border-inline-end: 1px solid var(--line);
+            font-size: 13px;
+            line-height: 1.3;
+            white-space: nowrap;
+        }
+
+        .stats-range {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stats-range input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            clip-path: inset(50%);
+        }
+
+        .stats-range label {
+            display: grid;
+            place-items: center;
+            min-height: 30px;
+            margin: 0;
+            padding: 2px 10px;
+            border-radius: var(--radius-control);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink);
+            line-height: 1.25;
+            cursor: pointer;
+        }
+
+        .stats-range input:checked + label {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .stats-range input:focus-visible + label {
+            outline: 2px solid var(--link);
+            outline-offset: 1px;
+        }
+
+        .stats-note {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .stats-totals {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .stats-totals > div {
+            padding: 12px;
+            border: 1px solid var(--line-subtle);
+            border-radius: var(--radius-card);
+            background: var(--canvas);
+        }
+
+        .stats-totals .stats-total {
+            grid-column: 1 / -1;
+            border-color: var(--accent-line);
+            background: var(--accent-soft);
+        }
+
+        .stats-totals dt {
+            font-size: 14px;
+            color: var(--ink-secondary);
+        }
+
+        .stats-totals dd {
+            font-size: 18px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .stats-total dd {
+            font-size: clamp(26px, 8vw, 38px);
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
         }
 
         .history-type {
-            font-size: 13px;
+            font-size: 15px;
             font-weight: 600;
-            color: #3498db;
-        }
-
-        .history-item.type-water .history-type {
-            color: #16a085;
+            padding: 2px 8px;
+            border-radius: var(--radius-control);
+            background: var(--subtle);
+            color: var(--ink);
         }
 
         .history-time {
-            font-size: 12px;
-            color: #95a5a6;
+            font-size: 13px;
+            color: var(--muted);
         }
 
         .history-period {
-            font-size: 12px;
-            color: #7f8c8d;
-            margin-bottom: 10px;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px;
         }
 
         .history-body {
             font-size: 14px;
-            color: #2c3e50;
+            color: var(--ink);
             line-height: 1.6;
             padding-bottom: 10px;
             border-bottom: 1px dashed #ecf0f1;
@@ -655,11 +747,8 @@
 
         /* 每个住户一个独立信息块，边界清晰 */
         .history-body .hb-person {
-            background: #f8f9fb;
-            border: 1px solid #eef1f4;
-            border-radius: 6px;
-            padding: 8px 10px;
-            margin-bottom: 8px;
+            padding: 7px 0;
+            border-bottom: 1px solid var(--line);
         }
 
         .history-body .hb-person-head {
@@ -670,43 +759,39 @@
         }
 
         .history-body .hb-name {
-            color: #2c3e50;
+            color: var(--ink);
             font-weight: 600;
         }
 
         .history-body .hb-amount {
             font-weight: 600;
-            color: #27ae60;
+            color: var(--ink);
             white-space: nowrap;
         }
 
-        .history-item.type-water .hb-amount {
-            color: #16a085;
-        }
-
         .history-body .hb-unfilled {
-            color: #95a5a6;
+            color: var(--muted);
             font-size: 13px;
         }
 
         .history-body .hb-detail {
             font-size: 12px;
-            color: #7f8c8d;
+            color: var(--muted);
             margin-top: 3px;
         }
 
         /* 汇总行（总电费/总用电量、水费单价） */
         .history-body .hb-summary {
             font-size: 12px;
-            color: #7f8c8d;
-            border-top: 1px solid #eef1f4;
+            color: var(--muted);
+            border-top: 1px solid var(--line-subtle);
             padding-top: 8px;
             margin-top: 2px;
         }
 
         /* 费用明细区 */
         .history-body .hb-fees {
-            border-top: 1px dashed #e0e4e8;
+            border-top: 1px solid var(--line-subtle);
             margin-top: 8px;
             padding-top: 8px;
         }
@@ -714,7 +799,7 @@
         .history-body .hb-fees-title {
             font-size: 12px;
             font-weight: 600;
-            color: #95a5a6;
+            color: var(--muted);
             margin-bottom: 4px;
         }
 
@@ -733,19 +818,19 @@
             text-align: center;
         }
 
-        .history-body .hb-fee-op.plus { color: #27ae60; }
-        .history-body .hb-fee-op.minus { color: #e74c3c; }
+        .history-body .hb-fee-op.plus { color: var(--ok); }
+        .history-body .hb-fee-op.minus { color: var(--danger); }
 
         .history-body .hb-fee-amount {
-            color: #2c3e50;
+            color: var(--ink);
             white-space: nowrap;
         }
 
         .history-body .hb-fee-note {
             font-size: 12px;
-            color: #7f8c8d;
-            background: #f0f2f5;
-            border-radius: 4px;
+            color: var(--muted);
+            background: var(--subtle);
+            border-radius: var(--radius-control);
             padding: 1px 6px;
             word-break: break-all;
         }
@@ -758,50 +843,50 @@
 
         .history-actions button {
             padding: 6px 14px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            background: #fff;
-            color: #555;
-            font-size: 13px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-control);
+            background: var(--surface);
+            color: var(--ink-secondary);
+            font-size: 14px;
             cursor: pointer;
         }
 
         .history-actions button:hover {
-            background: #f0f2f5;
+            background: var(--subtle);
         }
 
         .history-actions button[data-action="delete"]:hover {
-            background: #fdecea;
-            border-color: #f5c6cb;
-            color: #e74c3c;
+            background: var(--danger-soft);
+            border-color: var(--danger-line);
+            color: var(--danger);
         }
 
         /* 保存进度条 */
         .save-progress {
             margin-top: 15px;
             padding: 12px 16px;
-            border-radius: 6px;
+            border-radius: var(--radius-control);
             font-weight: 500;
             text-align: center;
             display: none;
         }
 
         .save-progress.saving {
-            background: #fff3cd;
-            color: #856404;
-            border: 1px solid #ffeaa7;
+            background: var(--warn-soft);
+            color: var(--warn);
+            border: 1px solid var(--warn-line);
         }
 
         .save-progress.success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
+            background: var(--ok-soft);
+            color: var(--ok);
+            border: 1px solid var(--ok-line);
         }
 
         .save-progress.error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
+            background: var(--danger-soft);
+            color: var(--danger);
+            border: 1px solid var(--danger-line);
         }
 
         /* 管理面板 */
@@ -809,11 +894,13 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 12px;
             padding: 12px 14px;
-            background: #fff;
-            border-radius: 6px;
+            background: var(--surface);
+            border-radius: var(--radius-card);
             margin-bottom: 10px;
-            border: 1px solid #eee;
+            border: 1px solid var(--line);
         }
 
         .admin-room-info {
@@ -821,15 +908,15 @@
         }
 
         .admin-room-code {
-            font-family: 'Courier New', monospace;
+            font-family: var(--mono);
             font-weight: 700;
-            color: #e67e22;
+            color: var(--ink);
             font-size: 16px;
         }
 
         .admin-room-note {
             font-size: 12px;
-            color: #7f8c8d;
+            color: var(--muted);
             margin-top: 2px;
         }
 
@@ -838,60 +925,119 @@
             gap: 6px;
         }
 
+        button, input, select { font-family: inherit; }
+        button, input, select, summary {
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        }
+        button:focus-visible, input:not([type="radio"]):focus-visible, select:focus-visible, summary:focus-visible {
+            outline: 2px solid var(--link);
+            outline-offset: 2px;
+        }
+
+        #calculate, #waterCalculate, .save-btn:not(:disabled) {
+            flex: 1;
+            background: var(--accent);
+            color: #fff;
+        }
+        #calculate:hover, #waterCalculate:hover, .save-btn:not(:disabled):hover { background: var(--accent-hover); }
+        #reset, #waterReset { border: 1px solid var(--line); background: var(--subtle); color: var(--ink); }
+        #reset:hover, #waterReset:hover { background: var(--line); }
+
+        .meter-section + .meter-section {
+            border-top: 1px solid var(--line);
+            margin-top: 16px;
+            padding-top: 16px;
+        }
+        .meter-section h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; overflow-wrap: anywhere; }
+        .meter-section .input-row, #periodCard .input-row, .nickname-card .input-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 0;
+        }
+        .nickname-card { padding-block: 12px; }
+        .nickname-card summary { color: var(--ink-secondary); font-size: 14px; cursor: pointer; }
+        .nickname-card summary::marker { color: var(--muted); }
+        .nickname-card summary:hover { color: var(--accent); }
+        .nickname-card[open] .input-row { margin-top: 10px; }
+        #roomActive .room-status {
+            flex: 1 1 120px;
+            min-width: 0;
+            min-height: 0;
+            margin-top: 0;
+            overflow-wrap: anywhere;
+        }
+
+        input[type="number"], .result-value, .usage-display, .total-bill-display {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .result-item.is-amount {
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border: 1px solid var(--accent-line);
+            border-radius: var(--radius-control);
+            background: var(--accent-soft);
+        }
+        .result-item.is-amount .result-value {
+            font-family: var(--mono);
+            font-size: clamp(17px, 4vw, 22px);
+            letter-spacing: -0.015em;
+            overflow-wrap: anywhere;
+            min-width: 0;
+        }
+        .history-total { font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .history-details { margin-block: 8px; }
+        .history-details summary { color: var(--link); font-size: 14px; cursor: pointer; }
+        .stats-totals dd, .history-total {
+            font-family: var(--mono);
+            font-variant-numeric: tabular-nums;
+        }
+
         @media (max-width: 600px) {
-            .container {
-                padding: 20px;
-            }
+            body { padding: 16px 12px 28px; background-image: none; }
+            .card, .result { padding: 16px; }
+            .input-row { flex-direction: column; gap: 8px; }
+            .fee-item { flex-wrap: wrap; }
+            .fee-note { flex-basis: 100%; order: 4; }
+        }
 
-            .input-row {
-                flex-direction: column;
-                gap: 10px;
-            }
+        @media (max-width: 350px) {
+            #periodCard .input-row { grid-template-columns: 1fr; }
+        }
 
-            .button-group {
-                flex-direction: column;
-            }
-
-            .button-group button {
-                width: 100%;
-            }
-
-            .tab {
-                font-size: 13px;
-                padding: 10px 4px;
-            }
-
-            /* 费用项备注框在小屏独占一行 */
-            .fee-item {
-                flex-wrap: wrap;
-            }
-
-            .fee-note {
-                flex-basis: 100%;
-                order: 4;
-            }
+        @media (prefers-reduced-motion: reduce) {
+            button, input, select, summary { transition: none; }
         }
     </style>
 </head>
 
 <body>
     <div class="container">
-        <h1>水电费分摊计算器</h1>
+        <header class="page-header">
+            <h1>水电费分摊计算器</h1>
+            <button type="button" class="settings-button" data-tab="admin" aria-label="管理" aria-controls="admin-panel" aria-expanded="false" title="管理">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 2h4l.6 2.6 1.3.7 2.6-.8 2 3.5-1.9 1.9v2.2l1.9 1.9-2 3.5-2.6-.8-1.3.7L14 20h-4l-.6-2.6-1.3-.7-2.6.8-2-3.5 1.9-1.9V9.9L3.5 8l2-3.5 2.6.8 1.3-.7L10 2Z" transform="translate(0 1)"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+            </button>
+        </header>
 
         <!-- Tab 切换 -->
         <div class="tabs">
-            <button class="tab active" data-tab="electricity">⚡ 电费</button>
-            <button class="tab" data-tab="water">💧 水费</button>
-            <button class="tab" data-tab="history">📋 历史</button>
-            <button class="tab" data-tab="admin">🔧 管理</button>
+            <button class="tab active" data-tab="electricity">电费</button>
+            <button class="tab" data-tab="water">水费</button>
+            <button class="tab" data-tab="history">历史</button>
+            <button class="tab" data-tab="stats">统计</button>
         </div>
 
         <!-- 共享房间 -->
-        <div class="card settings-card" id="roomCard">
-            <h2>🔗 共享房间</h2>
-
+        <div class="card" id="roomCard">
             <!-- 未进入房间 -->
             <div id="roomEntry">
+                <h2>共享房间</h2>
                 <div class="input-row">
                     <div class="input-group" style="flex: 2;">
                         <label for="roomCode">房间码（向管理员索取）</label>
@@ -908,20 +1054,18 @@
             <div id="roomActive" style="display: none;">
                 <div class="room-active">
                     <div class="room-active-info">
-                        ✅ 已进入房间：<span id="currentRoomDisplay"></span>
+                        当前房间 <span id="currentRoomDisplay"></span>
                     </div>
+                    <div class="room-status" id="syncStatusActive">等待同步...</div>
                     <button type="button" id="leaveRoom">退出</button>
                 </div>
-                <div class="room-status" id="syncStatusActive">等待同步...</div>
             </div>
         </div>
 
         <!-- 住户设置 -->
-        <div class="card settings-card">
-            <h2>👥 住户设置</h2>
-
-            <div class="settings-section">
-                <div class="settings-section-title">住户昵称</div>
+        <details class="card nickname-card">
+            <summary>住户昵称</summary>
+            <div>
                 <div class="input-row">
                     <div class="input-group">
                         <label for="nicknameA">住户A昵称</label>
@@ -933,14 +1077,13 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </details>
 
         <!-- 计费周期设置：电费 Tab 只显示电费周期，水费 Tab 只显示水费周期 -->
-        <div class="card settings-card" id="periodCard">
-            <h2>📅 计费周期设置</h2>
+        <div class="card" id="periodCard">
+            <h2>计费周期</h2>
 
             <div class="settings-section" id="elecPeriodSection">
-                <div class="settings-section-title">⚡ 电费计费周期</div>
                 <div class="input-row">
                     <div class="input-group">
                         <label for="elecPeriodStart">开始日期</label>
@@ -955,7 +1098,6 @@
             </div>
 
             <div class="settings-section" id="waterPeriodSection" style="display: none;">
-                <div class="settings-section-title">💧 水费计费周期</div>
                 <div class="input-row">
                     <div class="input-group">
                         <label for="waterPeriodStart">开始日期</label>
@@ -973,37 +1115,40 @@
         <!-- ==================== 电费面板 ==================== -->
         <div id="electricity-panel" class="panel active">
             <div class="card">
-                <h2><span class="name-a">住户A</span>用电信息</h2>
-                <div class="input-row">
-                    <div class="input-group">
-                        <label for="lastReadingA">上次抄表数 (kWh)</label>
-                        <input type="number" id="lastReadingA" min="0" step="0.01" placeholder="上次电表读数">
-                        <div class="error" id="errorLastA">请输入有效的上次抄表数</div>
+                <h2>电表读数</h2>
+                <section class="meter-section">
+                    <h3><span class="name-a">住户A</span></h3>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="lastReadingA">上次抄表数 (kWh)</label>
+                            <input type="number" id="lastReadingA" min="0" step="0.01" placeholder="上次电表读数">
+                            <div class="error" id="errorLastA">请输入有效的上次抄表数</div>
+                        </div>
+                        <div class="input-group">
+                            <label for="currentReadingA">本次抄表数 (kWh)</label>
+                            <input type="number" id="currentReadingA" min="0" step="0.01" placeholder="本次电表读数">
+                            <div class="error" id="errorCurrentA">请输入有效的本次抄表数</div>
+                        </div>
                     </div>
-                    <div class="input-group">
-                        <label for="currentReadingA">本次抄表数 (kWh)</label>
-                        <input type="number" id="currentReadingA" min="0" step="0.01" placeholder="本次电表读数">
-                        <div class="error" id="errorCurrentA">请输入有效的本次抄表数</div>
-                    </div>
-                </div>
-                <div class="usage-display" id="usageA">用电量: 0.00 kWh</div>
-            </div>
+                    <div class="usage-display" id="usageA">用电量: 0.00 kWh</div>
+                </section>
 
-            <div class="card">
-                <h2><span class="name-b">住户B</span>用电信息</h2>
-                <div class="input-row">
-                    <div class="input-group">
-                        <label for="lastReadingB">上次抄表数 (kWh)</label>
-                        <input type="number" id="lastReadingB" min="0" step="0.01" placeholder="上次电表读数">
-                        <div class="error" id="errorLastB">请输入有效的上次抄表数</div>
+                <section class="meter-section">
+                    <h3><span class="name-b">住户B</span></h3>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="lastReadingB">上次抄表数 (kWh)</label>
+                            <input type="number" id="lastReadingB" min="0" step="0.01" placeholder="上次电表读数">
+                            <div class="error" id="errorLastB">请输入有效的上次抄表数</div>
+                        </div>
+                        <div class="input-group">
+                            <label for="currentReadingB">本次抄表数 (kWh)</label>
+                            <input type="number" id="currentReadingB" min="0" step="0.01" placeholder="本次电表读数">
+                            <div class="error" id="errorCurrentB">请输入有效的本次抄表数</div>
+                        </div>
                     </div>
-                    <div class="input-group">
-                        <label for="currentReadingB">本次抄表数 (kWh)</label>
-                        <input type="number" id="currentReadingB" min="0" step="0.01" placeholder="本次电表读数">
-                        <div class="error" id="errorCurrentB">请输入有效的本次抄表数</div>
-                    </div>
-                </div>
-                <div class="usage-display" id="usageB">用电量: 0.00 kWh</div>
+                    <div class="usage-display" id="usageB">用电量: 0.00 kWh</div>
+                </section>
             </div>
 
             <div class="card">
@@ -1022,11 +1167,11 @@
             <div class="result" id="result">
                 <h2>计算结果</h2>
                 <div class="period-display" id="electricityPeriodDisplay" style="display:none;"></div>
-                <div class="result-item">
+                <div class="result-item is-amount">
                     <span class="result-label"><span class="name-a">住户A</span>电费：</span>
                     <span class="result-value" id="billA">0.00 元</span>
                 </div>
-                <div class="result-item">
+                <div class="result-item is-amount">
                     <span class="result-label"><span class="name-b">住户B</span>电费：</span>
                     <span class="result-value" id="billB">0.00 元</span>
                 </div>
@@ -1048,7 +1193,7 @@
                 </div>
 
                 <div class="button-group">
-                    <button type="button" class="save-btn" id="saveElectricity">💾 保存本次记录</button>
+                    <button type="button" class="save-btn" id="saveElectricity">保存本次记录</button>
                 </div>
                 <div class="save-progress" id="electricitySaveProgress"></div>
             </div>
@@ -1057,37 +1202,40 @@
         <!-- ==================== 水费面板 ==================== -->
         <div id="water-panel" class="panel">
             <div class="card">
-                <h2><span class="name-a">住户A</span>用水信息</h2>
-                <div class="input-row">
-                    <div class="input-group">
-                        <label for="waterLastA">上次水表读数 (吨)</label>
-                        <input type="number" id="waterLastA" min="0" step="0.01" placeholder="上次水表读数">
-                        <div class="error" id="waterErrorLastA">请输入有效的上次读数</div>
+                <h2>水表读数</h2>
+                <section class="meter-section">
+                    <h3><span class="name-a">住户A</span></h3>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="waterLastA">上次水表读数 (吨)</label>
+                            <input type="number" id="waterLastA" min="0" step="0.01" placeholder="上次水表读数">
+                            <div class="error" id="waterErrorLastA">请输入有效的上次读数</div>
+                        </div>
+                        <div class="input-group">
+                            <label for="waterCurrentA">本次水表读数 (吨)</label>
+                            <input type="number" id="waterCurrentA" min="0" step="0.01" placeholder="本次水表读数">
+                            <div class="error" id="waterErrorCurrentA">请输入有效的本次读数</div>
+                        </div>
                     </div>
-                    <div class="input-group">
-                        <label for="waterCurrentA">本次水表读数 (吨)</label>
-                        <input type="number" id="waterCurrentA" min="0" step="0.01" placeholder="本次水表读数">
-                        <div class="error" id="waterErrorCurrentA">请输入有效的本次读数</div>
-                    </div>
-                </div>
-                <div class="usage-display" id="waterUsageADisplay">用水量: 0.00 吨</div>
-            </div>
+                    <div class="usage-display" id="waterUsageADisplay">用水量: 0.00 吨</div>
+                </section>
 
-            <div class="card">
-                <h2><span class="name-b">住户B</span>用水信息</h2>
-                <div class="input-row">
-                    <div class="input-group">
-                        <label for="waterLastB">上次水表读数 (吨)</label>
-                        <input type="number" id="waterLastB" min="0" step="0.01" placeholder="上次水表读数">
-                        <div class="error" id="waterErrorLastB">请输入有效的上次读数</div>
+                <section class="meter-section">
+                    <h3><span class="name-b">住户B</span></h3>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="waterLastB">上次水表读数 (吨)</label>
+                            <input type="number" id="waterLastB" min="0" step="0.01" placeholder="上次水表读数">
+                            <div class="error" id="waterErrorLastB">请输入有效的上次读数</div>
+                        </div>
+                        <div class="input-group">
+                            <label for="waterCurrentB">本次水表读数 (吨)</label>
+                            <input type="number" id="waterCurrentB" min="0" step="0.01" placeholder="本次水表读数">
+                            <div class="error" id="waterErrorCurrentB">请输入有效的本次读数</div>
+                        </div>
                     </div>
-                    <div class="input-group">
-                        <label for="waterCurrentB">本次水表读数 (吨)</label>
-                        <input type="number" id="waterCurrentB" min="0" step="0.01" placeholder="本次水表读数">
-                        <div class="error" id="waterErrorCurrentB">请输入有效的本次读数</div>
-                    </div>
-                </div>
-                <div class="usage-display" id="waterUsageBDisplay">用水量: 0.00 吨</div>
+                    <div class="usage-display" id="waterUsageBDisplay">用水量: 0.00 吨</div>
+                </section>
             </div>
 
             <div class="card">
@@ -1114,7 +1262,7 @@
                         <span class="result-label">用水量：</span>
                         <span class="result-value" id="waterUsageAResult">0.00 吨</span>
                     </div>
-                    <div class="result-item">
+                    <div class="result-item is-amount">
                         <span class="result-label">应缴水费：</span>
                         <span class="result-value" id="waterBillA">0.00 元</span>
                     </div>
@@ -1126,14 +1274,14 @@
                         <span class="result-label">用水量：</span>
                         <span class="result-value" id="waterUsageBResult">0.00 吨</span>
                     </div>
-                    <div class="result-item">
+                    <div class="result-item is-amount">
                         <span class="result-label">应缴水费：</span>
                         <span class="result-value" id="waterBillB">0.00 元</span>
                     </div>
                 </div>
 
                 <div class="button-group">
-                    <button type="button" class="save-btn" id="saveWater">💾 保存本次记录</button>
+                    <button type="button" class="save-btn" id="saveWater">保存本次记录</button>
                 </div>
                 <div class="save-progress" id="waterSaveProgress"></div>
             </div>
@@ -1143,7 +1291,7 @@
         <div id="history-panel" class="panel">
             <div class="card">
                 <div class="history-toolbar">
-                    <h2 style="margin:0; border:none; padding:0;">📋 历史记录</h2>
+                    <h2>历史记录</h2>
                     <button type="button" id="clearHistoryBtn" class="clear-btn">清空全部</button>
                 </div>
                 <div id="historyList">
@@ -1152,11 +1300,43 @@
             </div>
         </div>
 
+        <div id="stats-panel" class="panel">
+            <div class="card">
+                <div class="stats-filter">
+                    <span id="statsRangeLabel">统计范围</span>
+                    <div id="statsRange" class="stats-range" role="radiogroup" aria-labelledby="statsRangeLabel">
+                        <input type="radio" name="statsRange" id="statsRangeAll" value="all" checked>
+                        <label for="statsRangeAll">全部</label>
+                        <input type="radio" name="statsRange" id="statsRangeCurrent" value="current">
+                        <label for="statsRangeCurrent">今年</label>
+                        <input type="radio" name="statsRange" id="statsRangePrevious" value="previous">
+                        <label for="statsRangePrevious">去年</label>
+                    </div>
+                </div>
+                <dl class="stats-totals" aria-live="polite">
+                    <div class="stats-total">
+                        <dt>水电费合计</dt>
+                        <dd id="statsTotal">¥0.00</dd>
+                    </div>
+                    <div>
+                        <dt>电费合计</dt>
+                        <dd id="statsElectricity">¥0.00</dd>
+                    </div>
+                    <div>
+                        <dt>水费合计</dt>
+                        <dd id="statsWater">¥0.00</dd>
+                    </div>
+                </dl>
+                <p class="stats-note">按计费结束日期归年。未填写结束日期时，使用记录保存日期。</p>
+                <p id="statsEmpty" class="stats-note">所选范围暂无记录</p>
+            </div>
+        </div>
+
         <!-- ==================== 管理面板 ==================== -->
         <div id="admin-panel" class="panel">
             <!-- 登录 -->
             <div class="card" id="adminLoginCard">
-                <h2>🔧 管理员登录</h2>
+                <h2>管理员登录</h2>
                 <div class="input-group" style="margin-bottom: 15px;">
                     <label for="adminPassword">管理员密码</label>
                     <input type="password" id="adminPassword" placeholder="输入管理员密码">
@@ -1169,7 +1349,7 @@
             <div id="adminPanelContent" style="display: none;">
                 <div class="card">
                     <div class="history-toolbar">
-                        <h2 style="margin:0; border:none; padding:0;">房间管理</h2>
+                        <h2>房间管理</h2>
                         <button type="button" id="adminLogoutBtn" class="clear-btn">退出登录</button>
                     </div>
 
@@ -1220,11 +1400,13 @@
             /* ============================================================
                Tab 切换
                ============================================================ */
-            const tabs = document.querySelectorAll('.tab');
+            const panelButtons = document.querySelectorAll('.tab, .settings-button');
+            const settingsButton = document.querySelector('.settings-button');
             const panels = {
                 electricity: document.getElementById('electricity-panel'),
                 water: document.getElementById('water-panel'),
                 history: document.getElementById('history-panel'),
+                stats: document.getElementById('stats-panel'),
                 admin: document.getElementById('admin-panel')
             };
             /* 计费周期卡片：电费 Tab 只显示电费周期，水费 Tab 只显示水费周期，
@@ -1247,15 +1429,18 @@
             }
             updatePeriodCard('electricity');
 
-            tabs.forEach(function (tab) {
-                tab.addEventListener('click', function () {
-                    tabs.forEach(function (t) {t.classList.remove('active');});
-                    tab.classList.add('active');
+            panelButtons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    const panel = button.dataset.tab;
+                    panelButtons.forEach(function (item) {item.classList.remove('active');});
+                    button.classList.add('active');
                     Object.keys(panels).forEach(function (k) {panels[k].classList.remove('active');});
-                    panels[tab.dataset.tab].classList.add('active');
-                    updatePeriodCard(tab.dataset.tab);
+                    panels[panel].classList.add('active');
+                    updatePeriodCard(panel);
+                    settingsButton.setAttribute('aria-expanded', String(panel === 'admin'));
+                    if (panel === 'stats') renderStats();
 
-                    if (tab.dataset.tab === 'admin') {
+                    if (panel === 'admin') {
                         if (adminToken) {
                             document.getElementById('adminLoginCard').style.display = 'none';
                             document.getElementById('adminPanelContent').style.display = 'block';
@@ -1347,6 +1532,26 @@
                 p.err.style.display = 'none';
                 return true;
             }
+
+            function scrollOnMobile(target, block = 'start') {
+                if (!target || !window.matchMedia('(max-width: 600px)').matches) return;
+                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                target.scrollIntoView({behavior: reduceMotion ? 'instant' : 'smooth', block: block});
+            }
+
+            function scrollToCalculationError(type) {
+                const period = periods[type];
+                if (period.err.style.display === 'block') {
+                    scrollOnMobile(period.end.closest('.input-group'), 'center');
+                    return;
+                }
+                const errors = panels[type].querySelectorAll('.error');
+                const firstError = Array.from(errors).find(function (error) {
+                    return error.style.display === 'block';
+                });
+                if (firstError) scrollOnMobile(firstError.closest('.input-group') || firstError, 'center');
+            }
+
             function formatPeriod(type) {
                 const s = periods[type].start.value, e = periods[type].end.value;
                 if (s && e) return '📅 计费周期：' + s + ' 至 ' + e;
@@ -1493,7 +1698,10 @@
                 }
                 const totalBill = getTotalBill();
                 if (totalBill <= 0) {errorTotal.style.display = 'block'; valid = false;}
-                if (!valid || !periodOk) return;
+                if (!valid || !periodOk) {
+                    scrollToCalculationError('electricity');
+                    return;
+                }
 
                 const usageA = curA - lastA;
                 const usageB = curB - lastB;
@@ -1503,6 +1711,7 @@
                     errorCurrentA.style.display = 'block';
                     errorCurrentB.textContent = '总用电量不能为零';
                     errorCurrentB.style.display = 'block';
+                    scrollToCalculationError('electricity');
                     return;
                 }
                 const ratioA = usageA / totalUsage;
@@ -1524,9 +1733,10 @@
                 } else electricityPeriodDisplay.style.display = 'none';
 
                 resultDiv.style.display = 'block';
+                scrollOnMobile(resultDiv);
                 electricitySaveProgress.style.display = 'none';
                 saveElectricityBtn.disabled = false;
-                saveElectricityBtn.textContent = '💾 保存本次记录';
+                saveElectricityBtn.textContent = '保存本次记录';
 
                 // 暂存待保存的结果
                 pendingElectricityResult = {
@@ -1657,7 +1867,10 @@
                     valid = false;
                 }
                 if (isNaN(price) || price <= 0) {waterErrorPrice.style.display = 'block'; valid = false;}
-                if (!valid || !periodOk) return;
+                if (!valid || !periodOk) {
+                    scrollToCalculationError('water');
+                    return;
+                }
 
                 const usageA = hasA ? cA - lA : 0;
                 const usageB = hasB ? cB - lB : 0;
@@ -1670,6 +1883,7 @@
                         waterErrorCurrentB.textContent = '总用水量不能为零';
                         waterErrorCurrentB.style.display = 'block';
                     }
+                    scrollToCalculationError('water');
                     return;
                 }
                 const billA = Math.round(usageA * price * 100) / 100;
@@ -1686,9 +1900,10 @@
                 } else waterPeriodDisplay.style.display = 'none';
 
                 waterResultDiv.style.display = 'block';
+                scrollOnMobile(waterResultDiv);
                 waterSaveProgress.style.display = 'none';
                 saveWaterBtn.disabled = false;
-                saveWaterBtn.textContent = '💾 保存本次记录';
+                saveWaterBtn.textContent = '保存本次记录';
 
                 pendingWaterResult = {
                     type: 'water',
@@ -1802,7 +2017,7 @@
                         clearFn();
                         progressEl.style.display = 'none';
                         btnEl.disabled = false;
-                        btnEl.textContent = '💾 保存本次记录';
+                        btnEl.textContent = '保存本次记录';
                     }, 2000);
                 } else {
                     setSaveProgress(progressEl, 'error', '❌ 保存失败：' + (lastErr ? lastErr.message : '未知错误') + '。已缓存本地，下次进入房间会自动重传。');
@@ -1934,12 +2149,69 @@
                 return '<div class="hb-fees"><div class="hb-fees-title">费用明细</div>' + rows.join('') + '</div>';
             }
 
+            const statsRange = document.getElementById('statsRange');
+            const statsTotal = document.getElementById('statsTotal');
+            const statsElectricity = document.getElementById('statsElectricity');
+            const statsWater = document.getElementById('statsWater');
+            const statsEmpty = document.getElementById('statsEmpty');
+            const statsAmountFormat = new Intl.NumberFormat('zh-CN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            statsRange.addEventListener('change', renderStats);
+
+            function historyAmountInCents(item) {
+                const result = item.result || item.input || {};
+                const total = result.totalBill;
+                if (item.type === 'electricity' && total != null && total !== '' && Number.isFinite(Number(total))) {
+                    return Math.round(Number(total) * 100);
+                }
+                const billA = result.filledA === false ? 0 : Math.round(num(result.billA) * 100);
+                const billB = result.filledB === false ? 0 : Math.round(num(result.billB) * 100);
+                return billA + billB;
+            }
+
+            function renderStats() {
+                const range = statsRange.querySelector('input:checked').value;
+                const year = new Date().getFullYear() - (range === 'previous' ? 1 : 0);
+                let electricity = 0;
+                let water = 0;
+                let hasRecords = false;
+
+                localHistory.forEach(function (item) {
+                    if (item.type !== 'electricity' && item.type !== 'water') return;
+                    if (range !== 'all') {
+                        const end = historyPeriodEnd(item) || item.result?.periodEndVal || '';
+                        const recordYear = /^\d{4}-\d{2}-\d{2}$/.test(end)
+                            ? Number(end.slice(0, 4))
+                            : new Date(Number(item.timestamp)).getFullYear();
+                        if (recordYear !== year) return;
+                    }
+
+                    if (item.type === 'water') {
+                        water += historyAmountInCents(item);
+                    } else {
+                        electricity += historyAmountInCents(item);
+                    }
+                    hasRecords = true;
+                });
+
+                statsTotal.textContent = '¥' + statsAmountFormat.format((electricity + water) / 100);
+                statsElectricity.textContent = '¥' + statsAmountFormat.format(electricity / 100);
+                statsWater.textContent = '¥' + statsAmountFormat.format(water / 100);
+                statsEmpty.hidden = hasRecords;
+            }
+
             function renderHistory() {
+                renderStats();
                 const list = document.getElementById('historyList');
                 if (!localHistory.length) {
                     list.innerHTML = '<div class="empty-tip">暂无历史记录</div>';
                     return;
                 }
+                const openRecords = new Set(Array.from(list.querySelectorAll('.history-details[open]'), function (details) {
+                    return details.closest('.history-item').dataset.id;
+                }));
                 list.innerHTML = localHistory.map(function (item) {
                     const r = item.result || item.input || {};
                     const isWater = item.type === 'water';
@@ -1975,17 +2247,19 @@
                                 '<span class="hb-amount">¥' + num(r.billB).toFixed(2) + '</span>',
                                 ['用电量 ' + num(r.usageB).toFixed(2) + ' kWh · 占比 ' + (num(r.ratioB) * 100).toFixed(1) + '%',
                                  ei ? '📟 抄表 ' + meterPair(ei.lastB, ei.currentB) : null]) +
-                            '<div class="hb-summary">总电费 ¥' + num(r.totalBill).toFixed(2) +
-                            ' · 总用电量 ' + num(r.totalUsage).toFixed(2) + ' kWh</div>' +
+                            '<div class="hb-summary">总用电量 ' + num(r.totalUsage).toFixed(2) + ' kWh</div>' +
                             hbFees(ei && ei.fees);
                     }
-                    return '<div class="history-item ' + (isWater ? 'type-water' : '') + '" data-id="' + escapeHtml(item.id) + '">' +
+                    return '<div class="history-item" data-id="' + escapeHtml(item.id) + '">' +
                         '<div class="history-header">' +
-                        '<span class="history-type">' + (isWater ? '💧 水费' : '⚡ 电费') + '</span>' +
-                        '<span class="history-time">' + formatTime(num(item.timestamp)) + '</span>' +
+                        '<span class="history-type">' + (isWater ? '水费' : '电费') + '</span>' +
+                        '<span class="history-total">¥' + statsAmountFormat.format(historyAmountInCents(item) / 100) + '</span>' +
                         '</div>' +
-                        '<div class="history-period">📅 ' + escapeHtml(item.period || '') + '</div>' +
-                        '<div class="history-body">' + bodyRows + '</div>' +
+                        '<div class="history-period">' + escapeHtml(item.period || '') + '</div>' +
+                        '<details class="history-details"' + (openRecords.has(String(item.id)) ? ' open' : '') + '>' +
+                        '<summary>账单明细</summary>' +
+                        '<div class="history-body">' + bodyRows +
+                        '<div class="history-time">保存于 ' + formatTime(num(item.timestamp)) + '</div></div></details>' +
                         '<div class="history-actions">' +
                         '<button type="button" data-action="load">回填</button>' +
                         '<button type="button" data-action="delete">删除</button>' +
@@ -2003,7 +2277,14 @@
 
                 if (action === 'delete') {
                     if (!confirm('确定删除这条历史记录？（会同步给房间内所有人）')) return;
+                    const removed = localHistory.find(function (it) { return it.id === id; });
+                    if (!removed) return;
+                    const latestOfType = function (it) { return it.type === removed.type; };
+                    const wasLatest = localHistory.find(latestOfType) === removed;
                     localHistory = localHistory.filter(function (it) {return it.id !== id;});
+                    if (wasLatest && periods[removed.type]) {
+                        fillFromLastRecord(removed.type, localHistory.find(latestOfType), removed);
+                    }
                     // 写入墓碑，防止其他客户端合并时把这条记录复活
                     deletedIds.push(id);
                     if (deletedIds.length > 400) deletedIds = deletedIds.slice(-400);
@@ -2212,41 +2493,54 @@
                 // 找最近一条电费历史
                 const lastElec = localHistory.find(function (it) {return it.type === 'electricity';});
                 if (lastElec && lastElec.result) {
-                    // 如果当前"上次抄表数"是空的，才自动填充，避免覆盖用户正在输入的内容
-                    if (!lastReadingA.value && lastElec.result.usageA !== undefined) {
-                        const lastCurrentA = lastElec.input && lastElec.input.electricity ? lastElec.input.electricity.currentA : '';
-                        if (lastCurrentA) lastReadingA.value = lastCurrentA;
-                    }
-                    if (!lastReadingB.value && lastElec.result.usageB !== undefined) {
-                        const lastCurrentB = lastElec.input && lastElec.input.electricity ? lastElec.input.electricity.currentB : '';
-                        if (lastCurrentB) lastReadingB.value = lastCurrentB;
-                    }
-                    if (!elecPeriodStart.value) {
-                        const end = historyPeriodEnd(lastElec);
-                        if (end) elecPeriodStart.value = end;
-                    }
+                    fillFromLastRecord('electricity', lastElec);
                     updateUsageDisplay();
                 }
 
                 // 找最近一条水费历史
                 const lastWater = localHistory.find(function (it) {return it.type === 'water';});
                 if (lastWater && lastWater.result) {
-                    if (!waterLastA.value && lastWater.input && lastWater.input.water) {
-                        const lastCurrentWA = lastWater.input.water.currentA;
-                        if (lastCurrentWA) waterLastA.value = lastCurrentWA;
-                    }
-                    if (!waterLastB.value && lastWater.input && lastWater.input.water) {
-                        const lastCurrentWB = lastWater.input.water.currentB;
-                        if (lastCurrentWB) waterLastB.value = lastCurrentWB;
-                    }
+                    fillFromLastRecord('water', lastWater);
                     if (!waterPrice.value && lastWater.result.price) {
                         waterPrice.value = lastWater.result.price;
                     }
-                    if (!waterPeriodStart.value) {
-                        const end = historyPeriodEnd(lastWater);
-                        if (end) waterPeriodStart.value = end;
-                    }
                     updateWaterUsageDisplay();
+                }
+            }
+
+            function fillFromLastRecord(type, latest, removed) {
+                const isElectricity = type === 'electricity';
+                const inputs = isElectricity ? [lastReadingA, lastReadingB] : [waterLastA, waterLastB];
+                function reading(item, resident) {
+                    if (!item?.result || (isElectricity && item.result['usage' + resident] === undefined)) return '';
+                    return String(item.input?.[type]?.['current' + resident] ?? '');
+                }
+
+                let changed = false;
+                ['A', 'B'].forEach(function (resident, index) {
+                    const input = inputs[index];
+                    const value = reading(latest, resident);
+                    if (input.value !== reading(removed, resident) || input.value === value) return;
+                    input.value = value;
+                    changed = true;
+                });
+                const start = periods[type].start;
+                const nextStart = historyPeriodEnd(latest);
+                if ((removed || !start.value) && start.value !== nextStart) {
+                    start.value = nextStart;
+                    changed = true;
+                }
+                if (!removed || !changed) return;
+
+                validatePeriod(type);
+                if (isElectricity) {
+                    updateUsageDisplay();
+                    pendingElectricityResult = null;
+                    resultDiv.style.display = 'none';
+                } else {
+                    updateWaterUsageDisplay();
+                    pendingWaterResult = null;
+                    waterResultDiv.style.display = 'none';
                 }
             }
 
