@@ -1570,7 +1570,8 @@
 
             let localHistory = [];
             let deletedIds = [];    // 删除墓碑：保证"删除/清空"能同步给其他客户端
-            let isDirty = false;    // 本地有未保存修改时，轮询不覆盖输入框
+            let isDirty = false;    // 本地有未保存修改时，轮询保留手动输入
+            const autoPrefill = new WeakMap(); // 当前自动预填值；null 表示用户已接管该字段
 
             /* ============================================================
                Tab 切换
@@ -1667,6 +1668,7 @@
             document.querySelector('.container').addEventListener('input', function (e) {
                 if (e.target.closest('#admin-panel, #stats-panel')) return;
                 if (e.target.id === 'roomCode') return;
+                autoPrefill.set(e.target, null);
                 isDirty = true;
             });
 
@@ -1947,6 +1949,8 @@
             });
 
             resetBtn.addEventListener('click', function () {
+                autoPrefill.set(lastReadingA, '');
+                autoPrefill.set(lastReadingB, '');
                 lastReadingA.value = '';
                 currentReadingA.value = '';
                 lastReadingB.value = '';
@@ -2105,6 +2109,8 @@
             });
 
             waterResetBtn.addEventListener('click', function () {
+                autoPrefill.set(waterLastA, '');
+                autoPrefill.set(waterLastB, '');
                 waterLastA.value = '';
                 waterCurrentA.value = '';
                 waterLastB.value = '';
@@ -2210,6 +2216,8 @@
             saveElectricityBtn.addEventListener('click', function () {
                 doSave(pendingElectricityResult, electricitySaveProgress, saveElectricityBtn, function () {
                     // 清空电费输入
+                    autoPrefill.set(lastReadingA, '');
+                    autoPrefill.set(lastReadingB, '');
                     lastReadingA.value = '';
                     currentReadingA.value = '';
                     lastReadingB.value = '';
@@ -2225,6 +2233,8 @@
 
             saveWaterBtn.addEventListener('click', function () {
                 doSave(pendingWaterResult, waterSaveProgress, saveWaterBtn, function () {
+                    autoPrefill.set(waterLastA, '');
+                    autoPrefill.set(waterLastB, '');
                     waterLastA.value = '';
                     waterCurrentA.value = '';
                     waterLastB.value = '';
@@ -2538,6 +2548,7 @@
 
             /* 回填历史条目 */
             function applyHistoryEntry(item) {
+                isDirty = true;
                 const src = item.input || {};
                 const p = periods[item.type];  // 按费用类型回填到对应的周期输入框
                 // 优先使用保存时的原始输入值（新版记录）；旧记录走兼容逻辑
@@ -2546,6 +2557,7 @@
                 if (src.rawNameB !== undefined) nicknameBInput.value = src.rawNameB;
                 else if (src.nameB !== undefined) nicknameBInput.value = src.nameB === '住户B' ? '' : src.nameB;
                 if (p) {
+                    autoPrefill.set(p.start, null);
                     // 日期回填：将该条历史的"结束日期"填入当前周期的"开始日期"
                     // （新一期账单从上一期截止日开始）；"结束日期"保持当前值不动
                     const end = historyPeriodEnd(item);
@@ -2553,6 +2565,8 @@
                 }
 
                 if (item.type === 'electricity' && src.electricity) {
+                    autoPrefill.set(lastReadingA, null);
+                    autoPrefill.set(lastReadingB, null);
                     lastReadingA.value = src.electricity.lastA || '';
                     currentReadingA.value = src.electricity.currentA || '';
                     lastReadingB.value = src.electricity.lastB || '';
@@ -2565,6 +2579,8 @@
                     updateUsageDisplay();
                     document.querySelector('.tab[data-tab="electricity"]').click();
                 } else if (item.type === 'water' && src.water) {
+                    autoPrefill.set(waterLastA, null);
+                    autoPrefill.set(waterLastB, null);
                     waterLastA.value = src.water.lastA || '';
                     waterCurrentA.value = src.water.currentA || '';
                     waterLastB.value = src.water.lastB || '';
@@ -2612,8 +2628,7 @@
                 };
             }
 
-            /* 应用远端数据。opts.skipInputs = true 时只合并历史，不覆盖输入框
-               （用于本地有未保存修改时的后台轮询） */
+            /* 应用远端数据。skipInputs 保留草稿；后台轮询仍可更新未被手动修改的预填字段。 */
             function applyRoomData(d, opts) {
                 if (!d) return;
                 opts = opts || {};
@@ -2633,8 +2648,18 @@
                         //    最近一条同类历史的"结束日期"（新账期从上一期截止日开始），
                         //    "结束日期"保持默认值今天。
                     }
+                    const previousLatest = opts.refreshPrefill
+                        ? [latestRecord('electricity'), latestRecord('water')] : null;
                     localHistory = mergeHistory(localHistory,
                         Array.isArray(d.history) ? d.history : [], d.deletedIds);
+                    if (previousLatest) {
+                        ['electricity', 'water'].forEach(function (type, index) {
+                            const latest = latestRecord(type);
+                            if (latest?.id !== previousLatest[index]?.id) {
+                                fillFromLastRecord(type, latest, undefined, true);
+                            }
+                        });
+                    }
                     saveLocalCache();
                     renderHistory();
                     if (!skipInputs) {
@@ -2690,24 +2715,24 @@
                 }
 
                 // 找最近一条电费历史
-                const lastElec = localHistory.find(function (it) {return it.type === 'electricity';});
-                if (lastElec && lastElec.result) {
-                    fillFromLastRecord('electricity', lastElec);
-                    updateUsageDisplay();
-                }
+                const lastElec = latestRecord('electricity');
+                fillFromLastRecord('electricity', lastElec);
+                updateUsageDisplay();
 
                 // 找最近一条水费历史
-                const lastWater = localHistory.find(function (it) {return it.type === 'water';});
-                if (lastWater && lastWater.result) {
-                    fillFromLastRecord('water', lastWater);
-                    if (!waterPrice.value && lastWater.result.price) {
-                        waterPrice.value = lastWater.result.price;
-                    }
-                    updateWaterUsageDisplay();
+                const lastWater = latestRecord('water');
+                fillFromLastRecord('water', lastWater);
+                if (!waterPrice.value && lastWater?.result?.price) {
+                    waterPrice.value = lastWater.result.price;
                 }
+                updateWaterUsageDisplay();
             }
 
-            function fillFromLastRecord(type, latest, removed) {
+            function latestRecord(type) {
+                return localHistory.find(function (item) {return item.type === type;});
+            }
+
+            function fillFromLastRecord(type, latest, removed, refreshPrefill) {
                 const isElectricity = type === 'electricity';
                 const inputs = isElectricity ? [lastReadingA, lastReadingB] : [waterLastA, waterLastB];
                 function reading(item, resident) {
@@ -2716,22 +2741,32 @@
                 }
 
                 let changed = false;
+                function fill(input, value, canFill) {
+                    if (input.validity.badInput) return;
+                    const previous = autoPrefill.get(input);
+                    if (refreshPrefill) {
+                        // 对照实际写入的预填值，而不是猜测当前值是不是上一条历史留下的。
+                        if (previous !== input.value) return;
+                    } else if (!canFill || (!removed && previous === null)) {
+                        return;
+                    }
+                    if (input.value !== value) {
+                        input.value = value;
+                        changed = true;
+                    }
+                    if (previous !== null) autoPrefill.set(input, input.value);
+                }
                 ['A', 'B'].forEach(function (resident, index) {
                     const input = inputs[index];
-                    const value = reading(latest, resident);
-                    if (input.value !== reading(removed, resident) || input.value === value) return;
-                    input.value = value;
-                    changed = true;
+                    fill(input, reading(latest, resident), input.value === reading(removed, resident));
                 });
                 const start = periods[type].start;
-                const nextStart = historyPeriodEnd(latest);
-                if ((removed || !start.value) && start.value !== nextStart) {
-                    start.value = nextStart;
-                    changed = true;
-                }
-                if (!removed || !changed) return;
+                fill(start, historyPeriodEnd(latest), removed || !start.value);
+                if (!changed) return;
 
                 validatePeriod(type);
+                if (!removed && !refreshPrefill) return;
+
                 if (isElectricity) {
                     updateUsageDisplay();
                     pendingElectricityResult = null;
@@ -2844,11 +2879,11 @@
                     if (data.updatedAt && data.updatedAt > lastRemoteTs) {
                         lastRemoteTs = data.updatedAt;
                         if (isDirty) {
-                            // 本地有未保存修改：只合并历史，不覆盖输入框
-                            applyRoomData(data, {skipInputs: true});
+                            // 保留手动编辑，但允许未改动的预填字段跟随最新账单。
+                            applyRoomData(data, {skipInputs: true, refreshPrefill: true});
                             setSyncStatus('⚠️ 远端有新数据，但您有未保存的修改，已保留当前输入', 'warn');
                         } else {
-                            applyRoomData(data);
+                            applyRoomData(data, {refreshPrefill: true});
                             setSyncStatus('✅ 已同步（' + new Date(data.updatedAt).toLocaleTimeString() + '）', 'ok');
                         }
                     } else {
